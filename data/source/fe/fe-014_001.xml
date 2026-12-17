@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-4.xsd">
+    <Description>
+        <MeasurementUnit>pixel</MeasurementUnit>
+        <sourceImageInformation>
+            <fileName>kb-fe-014_001.jpg</fileName>
+        </sourceImageInformation>
+        <Processing ID="general">
+            <processingDateTime>2026-12-01T10:57:58.987652</processingDateTime>
+            <processingSoftware>
+                <softwareCreator>ai@riksarkivet.se</softwareCreator>
+                <softwareName>htrflow</softwareName>
+                <softwareVersion>0.2.6</softwareVersion>
+                <applicationDescription>htrflow is developed at Riksarkivet's AI-lab as an open-source package to simplify HTR</applicationDescription>
+            </processingSoftware>
+        </Processing>
+        <Processing ID="step1">
+            <processingStepDescription>Segmentation</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/yolo26s-handwritten-lines-2
+                model_class: YOLO
+                model_version: 56364751f2e75f76891bb512985035c85520f0d2
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step2">
+            <processingStepDescription>TextRecognition</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                model_class: WordLevelTrOCR
+                model_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+                processor: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                processor_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+            </processingStepSettings>
+        </Processing>
+    </Description>
+    <ReadingOrder>
+        <OrderedGroup ID="ro">
+            <ElementRef ID="ro_kb-fe-014_001_textline0" REF="kb-fe-014_001_textline0" />
+            <ElementRef ID="ro_kb-fe-014_001_textline1" REF="kb-fe-014_001_textline1" />
+            <ElementRef ID="ro_kb-fe-014_001_textline2" REF="kb-fe-014_001_textline2" />
+            <ElementRef ID="ro_kb-fe-014_001_textline3" REF="kb-fe-014_001_textline3" />
+            <ElementRef ID="ro_kb-fe-014_001_textline4" REF="kb-fe-014_001_textline4" />
+            <ElementRef ID="ro_kb-fe-014_001_textline5" REF="kb-fe-014_001_textline5" />
+            <ElementRef ID="ro_kb-fe-014_001_textline6" REF="kb-fe-014_001_textline6" />
+            <ElementRef ID="ro_kb-fe-014_001_textline7" REF="kb-fe-014_001_textline7" />
+            <ElementRef ID="ro_kb-fe-014_001_textline8" REF="kb-fe-014_001_textline8" />
+            <ElementRef ID="ro_kb-fe-014_001_textline9" REF="kb-fe-014_001_textline9" />
+            <ElementRef ID="ro_kb-fe-014_001_textline10" REF="kb-fe-014_001_textline10" />
+            <ElementRef ID="ro_kb-fe-014_001_textline11" REF="kb-fe-014_001_textline11" />
+            <ElementRef ID="ro_kb-fe-014_001_textline12" REF="kb-fe-014_001_textline12" />
+            <ElementRef ID="ro_kb-fe-014_001_textline13" REF="kb-fe-014_001_textline13" />
+            <ElementRef ID="ro_kb-fe-014_001_textline14" REF="kb-fe-014_001_textline14" />
+        </OrderedGroup>
+    </ReadingOrder>
+    <Layout>
+        <Page WIDTH="3024" HEIGHT="4032" PC="0.7992" PHYSICAL_IMG_NR="0" ID="_kb-fe-014_001">
+            <TopMargin />
+            <LeftMargin />
+            <RightMargin />
+            <BottomMargin />
+            <PrintSpace>
+                
+                <TextBlock ID="kb-fe-014_001" HPOS="0" VPOS="0" HEIGHT="4032" WIDTH="3024" CS="false">
+                    <Shape>
+                        <Polygon POINTS="0,0 3024,0 3024,4032 0,4032"/>
+                    </Shape>
+                    <TextLine ID="kb-fe-014_001_textline0"  HPOS="2636" VPOS="78" HEIGHT="111" WIDTH="98">
+                        <Shape>
+                            <Polygon POINTS="2636,78 2636,182 2664,185 2668,189 2721,189 2734,176 2734,78"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline0_word0"  HPOS="2636" VPOS="78" HEIGHT="111" WIDTH="98" CONTENT="49" />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline1"  HPOS="532" VPOS="466" HEIGHT="141" WIDTH="343">
+                        <Shape>
+                            <Polygon POINTS="532,478 532,589 620,601 733,595 809,607 859,607 875,598 875,466 822,466 756,494 715,494 611,466 557,469"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline1_word0"  HPOS="532" VPOS="466" HEIGHT="141" WIDTH="114" CONTENT="T." />
+                        <String ID="kb-fe-014_001_textline1_word1"  HPOS="646" VPOS="466" HEIGHT="141" WIDTH="43" CONTENT="a." />
+                        <String ID="kb-fe-014_001_textline1_word2"  HPOS="689" VPOS="466" HEIGHT="141" WIDTH="71" CONTENT="14." />
+                        <String ID="kb-fe-014_001_textline1_word3"  HPOS="760" VPOS="466" HEIGHT="141" WIDTH="115" CONTENT="(15)" />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline2"  HPOS="973" VPOS="582" HEIGHT="126" WIDTH="1282">
+                        <Shape>
+                            <Polygon POINTS="2255,620 1855,601 1845,582 1738,589 1606,630 1382,592 1275,623 973,595 973,708 1644,689 2031,708 2252,680"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline2_word0"  HPOS="973" VPOS="582" HEIGHT="126" WIDTH="106" CONTENT="El." />
+                        <String ID="kb-fe-014_001_textline2_word1"  HPOS="1079" VPOS="582" HEIGHT="126" WIDTH="214" CONTENT="Arrhenii" />
+                        <String ID="kb-fe-014_001_textline2_word2"  HPOS="1293" VPOS="582" HEIGHT="126" WIDTH="321" CONTENT="Örnhielms" />
+                        <String ID="kb-fe-014_001_textline2_word3"  HPOS="1614" VPOS="582" HEIGHT="126" WIDTH="267" CONTENT="Svecia" />
+                        <String ID="kb-fe-014_001_textline2_word4"  HPOS="1881" VPOS="582" HEIGHT="126" WIDTH="267" CONTENT="Antiqva" />
+                        <String ID="kb-fe-014_001_textline2_word5"  HPOS="2148" VPOS="582" HEIGHT="126" WIDTH="107" CONTENT="et" />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline3"  HPOS="1181" VPOS="718" HEIGHT="151" WIDTH="1014">
+                        <Shape>
+                            <Polygon POINTS="1181,737 1181,841 1379,828 1477,869 1530,847 1631,853 1773,806 2195,803 2192,746 1990,718 1776,749 1556,724 1496,749 1408,752 1291,718"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline3_word0"  HPOS="1181" VPOS="718" HEIGHT="151" WIDTH="295" CONTENT="Hodierna," />
+                        <String ID="kb-fe-014_001_textline3_word1"  HPOS="1476" VPOS="718" HEIGHT="151" WIDTH="85" CONTENT="J." />
+                        <String ID="kb-fe-014_001_textline3_word2"  HPOS="1561" VPOS="718" HEIGHT="151" WIDTH="338" CONTENT="Regnorum" />
+                        <String ID="kb-fe-014_001_textline3_word3"  HPOS="1899" VPOS="718" HEIGHT="151" WIDTH="211" CONTENT="Sverid" />
+                        <String ID="kb-fe-014_001_textline3_word4"  HPOS="2110" VPOS="718" HEIGHT="151" WIDTH="85" CONTENT="och" />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline4"  HPOS="1178" VPOS="831" HEIGHT="120" WIDTH="1023">
+                        <Shape>
+                            <Polygon POINTS="2201,863 2132,841 1965,863 1808,831 1543,882 1449,882 1225,841 1178,850 1178,951 2195,926"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline4_word0"  HPOS="1178" VPOS="831" HEIGHT="120" WIDTH="213" CONTENT="Gothiæ," />
+                        <String ID="kb-fe-014_001_textline4_word1"  HPOS="1391" VPOS="831" HEIGHT="120" WIDTH="128" CONTENT="nec" />
+                        <String ID="kb-fe-014_001_textline4_word2"  HPOS="1519" VPOS="831" HEIGHT="120" WIDTH="127" CONTENT="non" />
+                        <String ID="kb-fe-014_001_textline4_word3"  HPOS="1646" VPOS="831" HEIGHT="120" WIDTH="384" CONTENT="adtributarum" />
+                        <String ID="kb-fe-014_001_textline4_word4"  HPOS="2030" VPOS="831" HEIGHT="120" WIDTH="171" CONTENT="Pro¬" />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline5"  HPOS="1184" VPOS="941" HEIGHT="142" WIDTH="929">
+                        <Shape>
+                            <Polygon POINTS="2113,941 1962,963 1867,944 1779,976 1559,944 1458,992 1184,985 1184,1048 1606,1048 1682,1083 1918,1036 2113,1014"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline5_word0"  HPOS="1184" VPOS="941" HEIGHT="142" WIDTH="309" CONTENT="viceiarum" />
+                        <String ID="kb-fe-014_001_textline5_word1"  HPOS="1493" VPOS="941" HEIGHT="142" WIDTH="465" CONTENT="Chotographica" />
+                        <String ID="kb-fe-014_001_textline5_word2"  HPOS="1958" VPOS="941" HEIGHT="142" WIDTH="155" CONTENT="et" />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline6"  HPOS="1184" VPOS="1042" HEIGHT="158" WIDTH="1115">
+                        <Shape>
+                            <Polygon POINTS="2299,1071 2142,1071 2041,1042 1691,1086 1631,1061 1360,1099 1231,1067 1184,1077 1184,1187 1256,1200 1546,1168 1669,1197 1839,1152 1984,1168 2138,1146 2227,1162 2299,1140"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline6_word0"  HPOS="1184" VPOS="1042" HEIGHT="158" WIDTH="371" CONTENT="Topographica" />
+                        <String ID="kb-fe-014_001_textline6_word1"  HPOS="1555" VPOS="1042" HEIGHT="158" WIDTH="372" CONTENT="disciplio." />
+                        <String ID="kb-fe-014_001_textline6_word2"  HPOS="1927" VPOS="1042" HEIGHT="158" WIDTH="186" CONTENT="fol." />
+                        <String ID="kb-fe-014_001_textline6_word3"  HPOS="2113" VPOS="1042" HEIGHT="158" WIDTH="186" CONTENT="antogr." />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline7"  HPOS="1297" VPOS="1171" HEIGHT="145" WIDTH="1049">
+                        <Shape>
+                            <Polygon POINTS="2346,1209 2019,1171 1817,1215 1527,1206 1297,1225 1297,1300 2009,1266 2085,1282 2142,1316 2346,1288"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline7_word0"  HPOS="1297" VPOS="1171" HEIGHT="145" WIDTH="218" CONTENT="denna," />
+                        <String ID="kb-fe-014_001_textline7_word1"  HPOS="1515" VPOS="1171" HEIGHT="145" WIDTH="306" CONTENT="tilämnade" />
+                        <String ID="kb-fe-014_001_textline7_word2"  HPOS="1821" VPOS="1171" HEIGHT="145" WIDTH="350" CONTENT="beskrifning" />
+                        <String ID="kb-fe-014_001_textline7_word3"  HPOS="2171" VPOS="1171" HEIGHT="145" WIDTH="175" CONTENT="öfwer" />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline8"  HPOS="1367" VPOS="1275" HEIGHT="70" WIDTH="746">
+                        <Shape>
+                            <Polygon POINTS="2113,1291 2038,1275 1930,1275 1896,1288 1741,1278 1439,1288 1370,1300 1367,1341 1597,1345 1644,1326 1757,1338 1946,1326 2038,1341 2113,1332"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline8_word0"  HPOS="1367" VPOS="1275" HEIGHT="70" WIDTH="310" CONTENT="Dahlbergs" />
+                        <String ID="kb-fe-014_001_textline8_word1"  HPOS="1677" VPOS="1275" HEIGHT="70" WIDTH="280" CONTENT="Kopparsts" />
+                        <String ID="kb-fe-014_001_textline8_word2"  HPOS="1957" VPOS="1275" HEIGHT="70" WIDTH="156" CONTENT="den" />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline9"  HPOS="1294" VPOS="1307" HEIGHT="132" WIDTH="731">
+                        <Shape>
+                            <Polygon POINTS="1294,1310 1294,1439 1430,1395 1738,1389 1833,1414 1893,1389 2025,1382 2022,1348 1965,1332 1751,1345 1650,1329 1578,1351 1398,1341 1363,1307"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline9_word0"  HPOS="1294" VPOS="1307" HEIGHT="132" WIDTH="213" CONTENT="stadnar" />
+                        <String ID="kb-fe-014_001_textline9_word1"  HPOS="1507" VPOS="1307" HEIGHT="132" WIDTH="152" CONTENT="med" />
+                        <String ID="kb-fe-014_001_textline9_word2"  HPOS="1659" VPOS="1307" HEIGHT="132" WIDTH="122" CONTENT="7de" />
+                        <String ID="kb-fe-014_001_textline9_word3"  HPOS="1781" VPOS="1307" HEIGHT="132" WIDTH="244" CONTENT="Capitlet." />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline10"  HPOS="1300" VPOS="1379" HEIGHT="148" WIDTH="1056">
+                        <Shape>
+                            <Polygon POINTS="2356,1408 2151,1379 2022,1417 1858,1404 1811,1420 1666,1395 1401,1411 1300,1442 1300,1527 1370,1499 1571,1480 1707,1496 1789,1477 2154,1496 2356,1474"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline10_word0"  HPOS="1300" VPOS="1379" HEIGHT="148" WIDTH="220" CONTENT="främst" />
+                        <String ID="kb-fe-014_001_textline10_word1"  HPOS="1520" VPOS="1379" HEIGHT="148" WIDTH="88" CONTENT="är" />
+                        <String ID="kb-fe-014_001_textline10_word2"  HPOS="1608" VPOS="1379" HEIGHT="148" WIDTH="176" CONTENT="Indep" />
+                        <String ID="kb-fe-014_001_textline10_word3"  HPOS="1784" VPOS="1379" HEIGHT="148" WIDTH="264" CONTENT="Librorum" />
+                        <String ID="kb-fe-014_001_textline10_word4"  HPOS="2048" VPOS="1379" HEIGHT="148" WIDTH="88" CONTENT="et" />
+                        <String ID="kb-fe-014_001_textline10_word5"  HPOS="2136" VPOS="1379" HEIGHT="148" WIDTH="220" CONTENT="Capitun" />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline11"  HPOS="1291" VPOS="1480" HEIGHT="132" WIDTH="517">
+                        <Shape>
+                            <Polygon POINTS="1808,1480 1732,1502 1660,1489 1590,1499 1461,1493 1430,1505 1357,1508 1291,1537 1291,1612 1354,1597 1420,1603 1543,1581 1587,1581 1656,1600 1729,1568 1792,1568 1808,1559"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline11_word0"  HPOS="1291" VPOS="1480" HEIGHT="132" WIDTH="129" CONTENT="som" />
+                        <String ID="kb-fe-014_001_textline11_word1"  HPOS="1420" VPOS="1480" HEIGHT="132" WIDTH="172" CONTENT="skulle" />
+                        <String ID="kb-fe-014_001_textline11_word2"  HPOS="1592" VPOS="1480" HEIGHT="132" WIDTH="216" CONTENT="utföras," />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline12"  HPOS="910" VPOS="1581" HEIGHT="179" WIDTH="1506">
+                        <Shape>
+                            <Polygon POINTS="2416,1593 1867,1612 1754,1581 1489,1644 1326,1619 1127,1666 913,1663 910,1732 1493,1713 1619,1760 1833,1697 2217,1691 2397,1719"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline12_word0"  HPOS="910" VPOS="1581" HEIGHT="179" WIDTH="188" CONTENT="Vacker," />
+                        <String ID="kb-fe-014_001_textline12_word1"  HPOS="1098" VPOS="1581" HEIGHT="179" WIDTH="63" CONTENT="med" />
+                        <String ID="kb-fe-014_001_textline12_word2"  HPOS="1161" VPOS="1581" HEIGHT="179" WIDTH="251" CONTENT="hand." />
+                        <String ID="kb-fe-014_001_textline12_word3"  HPOS="1412" VPOS="1581" HEIGHT="179" WIDTH="251" CONTENT="Omslag" />
+                        <String ID="kb-fe-014_001_textline12_word4"  HPOS="1663" VPOS="1581" HEIGHT="179" WIDTH="188" CONTENT="fattat." />
+                        <String ID="kb-fe-014_001_textline12_word5"  HPOS="1851" VPOS="1581" HEIGHT="179" WIDTH="314" CONTENT="Nybunden" />
+                        <String ID="kb-fe-014_001_textline12_word6"  HPOS="2165" VPOS="1581" HEIGHT="179" WIDTH="251" CONTENT="Trycket" />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline13"  HPOS="576" VPOS="1704" HEIGHT="179" WIDTH="1474">
+                        <Shape>
+                            <Polygon POINTS="2050,1723 1855,1704 1615,1764 1543,1732 913,1745 793,1707 652,1716 576,1745 576,1883 1168,1820 1335,1852 1663,1804 1971,1820 2050,1804"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline13_word0"  HPOS="576" VPOS="1704" HEIGHT="179" WIDTH="61" CONTENT="af" />
+                        <String ID="kb-fe-014_001_textline13_word1"  HPOS="637" VPOS="1704" HEIGHT="179" WIDTH="307" CONTENT="Wettebladt." />
+                        <String ID="kb-fe-014_001_textline13_word2"  HPOS="944" VPOS="1704" HEIGHT="179" WIDTH="61" CONTENT="I" />
+                        <String ID="kb-fe-014_001_textline13_word3"  HPOS="1005" VPOS="1704" HEIGHT="179" WIDTH="185" CONTENT="Kähe" />
+                        <String ID="kb-fe-014_001_textline13_word4"  HPOS="1190" VPOS="1704" HEIGHT="179" WIDTH="123" CONTENT="Arkevist" />
+                        <String ID="kb-fe-014_001_textline13_word5"  HPOS="1313" VPOS="1704" HEIGHT="179" WIDTH="184" CONTENT="finnes" />
+                        <String ID="kb-fe-014_001_textline13_word6"  HPOS="1497" VPOS="1704" HEIGHT="179" WIDTH="184" CONTENT="Cap:" />
+                        <String ID="kb-fe-014_001_textline13_word7"  HPOS="1681" VPOS="1704" HEIGHT="179" WIDTH="61" CONTENT="21," />
+                        <String ID="kb-fe-014_001_textline13_word8"  HPOS="1742" VPOS="1704" HEIGHT="179" WIDTH="123" CONTENT="XII," />
+                        <String ID="kb-fe-014_001_textline13_word9"  HPOS="1865" VPOS="1704" HEIGHT="179" WIDTH="185" CONTENT="(XIII../3." />
+                    </TextLine>
+                    <TextLine ID="kb-fe-014_001_textline14"  HPOS="544" VPOS="3480" HEIGHT="161" WIDTH="659">
+                        <Shape>
+                            <Polygon POINTS="1203,3496 1178,3480 1071,3480 1011,3499 891,3490 677,3540 592,3515 544,3518 544,3641 809,3641 970,3625 1178,3641 1203,3628"/>
+                        </Shape>
+                        <String ID="kb-fe-014_001_textline14_word0"  HPOS="544" VPOS="3480" HEIGHT="161" WIDTH="219" CONTENT="Åren" />
+                        <String ID="kb-fe-014_001_textline14_word1"  HPOS="763" VPOS="3480" HEIGHT="161" WIDTH="220" CONTENT="KotH" />
+                        <String ID="kb-fe-014_001_textline14_word2"  HPOS="983" VPOS="3480" HEIGHT="161" WIDTH="220" CONTENT="19" />
+                    </TextLine>
+                </TextBlock>
+            </PrintSpace>
+        </Page>
+    </Layout>
+</alto>

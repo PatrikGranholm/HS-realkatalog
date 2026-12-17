@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-4.xsd">
+    <Description>
+        <MeasurementUnit>pixel</MeasurementUnit>
+        <sourceImageInformation>
+            <fileName>kb-fh-001-010_007.jpg</fileName>
+        </sourceImageInformation>
+        <Processing ID="general">
+            <processingDateTime>2026-12-01T11:00:07.673922</processingDateTime>
+            <processingSoftware>
+                <softwareCreator>ai@riksarkivet.se</softwareCreator>
+                <softwareName>htrflow</softwareName>
+                <softwareVersion>0.2.6</softwareVersion>
+                <applicationDescription>htrflow is developed at Riksarkivet's AI-lab as an open-source package to simplify HTR</applicationDescription>
+            </processingSoftware>
+        </Processing>
+        <Processing ID="step1">
+            <processingStepDescription>Segmentation</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/yolo26s-handwritten-lines-2
+                model_class: YOLO
+                model_version: 56364751f2e75f76891bb512985035c85520f0d2
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step2">
+            <processingStepDescription>TextRecognition</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                model_class: WordLevelTrOCR
+                model_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+                processor: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                processor_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+            </processingStepSettings>
+        </Processing>
+    </Description>
+    <ReadingOrder>
+        <OrderedGroup ID="ro">
+            <ElementRef ID="ro_kb-fh-001-010_007_textline0" REF="kb-fh-001-010_007_textline0" />
+            <ElementRef ID="ro_kb-fh-001-010_007_textline1" REF="kb-fh-001-010_007_textline1" />
+        </OrderedGroup>
+    </ReadingOrder>
+    <Layout>
+        <Page WIDTH="3024" HEIGHT="4032" PC="0.4451" PHYSICAL_IMG_NR="0" ID="_kb-fh-001-010_007">
+            <TopMargin />
+            <LeftMargin />
+            <RightMargin />
+            <BottomMargin />
+            <PrintSpace>
+                
+                <TextBlock ID="kb-fh-001-010_007" HPOS="0" VPOS="0" HEIGHT="4032" WIDTH="3024" CS="false">
+                    <Shape>
+                        <Polygon POINTS="0,0 3024,0 3024,4032 0,4032"/>
+                    </Shape>
+                    <TextLine ID="kb-fh-001-010_007_textline0"  HPOS="431" VPOS="488" HEIGHT="148" WIDTH="1651">
+                        <Shape>
+                            <Polygon POINTS="431,522 431,620 2082,636 2082,494 1540,522 1247,488 718,488"/>
+                        </Shape>
+                        <String ID="kb-fh-001-010_007_textline0_word0"  HPOS="431" VPOS="488" HEIGHT="148" WIDTH="275" CONTENT=" " />
+                        <String ID="kb-fh-001-010_007_textline0_word1"  HPOS="706" VPOS="488" HEIGHT="148" WIDTH="619" CONTENT="November" />
+                        <String ID="kb-fh-001-010_007_textline0_word2"  HPOS="1325" VPOS="488" HEIGHT="148" WIDTH="619" CONTENT="(K." />
+                        <String ID="kb-fh-001-010_007_textline0_word3"  HPOS="1944" VPOS="488" HEIGHT="148" WIDTH="138" CONTENT="H.)" />
+                    </TextLine>
+                    <TextLine ID="kb-fh-001-010_007_textline1"  HPOS="387" VPOS="800" HEIGHT="135" WIDTH="1975">
+                        <Shape>
+                            <Polygon POINTS="387,800 387,929 2362,935 2362,815"/>
+                        </Shape>
+                        <String ID="kb-fh-001-010_007_textline1_word0"  HPOS="387" VPOS="800" HEIGHT="135" WIDTH="1975" CONTENT="—" />
+                    </TextLine>
+                </TextBlock>
+            </PrintSpace>
+        </Page>
+    </Layout>
+</alto>

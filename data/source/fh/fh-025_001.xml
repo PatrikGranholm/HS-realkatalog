@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-4.xsd">
+    <Description>
+        <MeasurementUnit>pixel</MeasurementUnit>
+        <sourceImageInformation>
+            <fileName>kb-fh-025_001.jpg</fileName>
+        </sourceImageInformation>
+        <Processing ID="general">
+            <processingDateTime>2026-12-12T12:16:51.120195</processingDateTime>
+            <processingSoftware>
+                <softwareCreator>ai@riksarkivet.se</softwareCreator>
+                <softwareName>htrflow</softwareName>
+                <softwareVersion>0.2.6</softwareVersion>
+                <applicationDescription>htrflow is developed at Riksarkivet's AI-lab as an open-source package to simplify HTR</applicationDescription>
+            </processingSoftware>
+        </Processing>
+        <Processing ID="step1">
+            <processingStepDescription>ClassifyPages</processingStepDescription>
+            <processingStepSettings>
+                model: ufal/vit-historical-page
+                revision: v3.4
+                skip: none
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step2">
+            <processingStepDescription>Segmentation</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/yolo26s-handwritten-lines-2
+                model_class: YOLO
+                model_version: 56364751f2e75f76891bb512985035c85520f0d2
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step3">
+            <processingStepDescription>AddKrakenLines</processingStepDescription>
+            <processingStepSettings>
+                kraken: segment -bl (default model)
+                max_covered: 0.5
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step4">
+            <processingStepDescription>TextRecognition</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                model_class: WordLevelTrOCR
+                model_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+                processor: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                processor_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step5">
+            <processingStepDescription>DotsLines</processingStepDescription>
+            <processingStepSettings>
+                model: rednote-hilab/dots.mocr
+                pad: 0.5 x line height left and right
+                lines: 2 read, 0 retried, 0 kept from HTRflow, 0 cut where they ran on into the next line
+            </processingStepSettings>
+        </Processing>
+    </Description>
+    <ReadingOrder>
+        <OrderedGroup ID="ro">
+            <ElementRef ID="ro_kb-fh-025_001_textline0" REF="kb-fh-025_001_textline0"/>
+            <ElementRef ID="ro_kb-fh-025_001_textline1" REF="kb-fh-025_001_textline1"/>
+        </OrderedGroup>
+    </ReadingOrder>
+    <Layout>
+        <Page WIDTH="3024" HEIGHT="4032" PC="0.9014" PHYSICAL_IMG_NR="0" ID="_kb-fh-025_001">
+            <TopMargin/>
+            <LeftMargin/>
+            <RightMargin/>
+            <BottomMargin/>
+            <PrintSpace>
+                
+                <TextBlock ID="kb-fh-025_001" HPOS="0" VPOS="0" HEIGHT="4032" WIDTH="3024" CS="false">
+                    <Shape>
+                        <Polygon POINTS="0,0 3024,0 3024,4032 0,4032"/>
+                    </Shape>
+                    <TextLine ID="kb-fh-025_001_textline0" HPOS="1156" VPOS="2167" HEIGHT="88" WIDTH="308">
+                        <Shape>
+                            <Polygon POINTS="1156,2170 1156,2255 1452,2252 1464,2242 1464,2186 1458,2176 1436,2167 1414,2167 1363,2182 1338,2182 1313,2170 1297,2170 1282,2186 1256,2195 1203,2189 1193,2182 1200,2167"/>
+                        </Shape>
+                        <String ID="kb-fh-025_001_textline0_word0" HPOS="1156" VPOS="2167" HEIGHT="88" WIDTH="51" CONTENT="F"/>
+                        <String ID="kb-fh-025_001_textline0_word1" HPOS="1207" VPOS="2167" HEIGHT="88" WIDTH="51" CONTENT="."/>
+                        <String ID="kb-fh-025_001_textline0_word2" HPOS="1258" VPOS="2167" HEIGHT="88" WIDTH="103" CONTENT="h."/>
+                        <String ID="kb-fh-025_001_textline0_word3" HPOS="1361" VPOS="2167" HEIGHT="88" WIDTH="103" CONTENT="25"/>
+                        </TextLine>
+                    <TextLine ID="kb-fh-025_001_textline1" HPOS="1160" VPOS="2347" HEIGHT="81" WIDTH="208">
+                        <Shape>
+                            <Polygon POINTS="1162,2392 1162,2428 1368,2423 1368,2385 1364,2347 1160,2347 1162,2392"/>
+                        </Shape>
+                        <String ID="kb-fh-025_001_textline1_word0" HPOS="1160" VPOS="2347" HEIGHT="81" WIDTH="208" CONTENT="Saknas"/>
+                        </TextLine>
+                </TextBlock>
+            </PrintSpace>
+        </Page>
+    </Layout>
+</alto>

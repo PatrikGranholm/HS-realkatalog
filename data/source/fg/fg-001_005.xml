@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-4.xsd">
+    <Description>
+        <MeasurementUnit>pixel</MeasurementUnit>
+        <sourceImageInformation>
+            <fileName>kb-fg-001_005.jpg</fileName>
+        </sourceImageInformation>
+        <Processing ID="general">
+            <processingDateTime>2026-12-01T10:59:39.989616</processingDateTime>
+            <processingSoftware>
+                <softwareCreator>ai@riksarkivet.se</softwareCreator>
+                <softwareName>htrflow</softwareName>
+                <softwareVersion>0.2.6</softwareVersion>
+                <applicationDescription>htrflow is developed at Riksarkivet's AI-lab as an open-source package to simplify HTR</applicationDescription>
+            </processingSoftware>
+        </Processing>
+        <Processing ID="step1">
+            <processingStepDescription>Segmentation</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/yolo26s-handwritten-lines-2
+                model_class: YOLO
+                model_version: 56364751f2e75f76891bb512985035c85520f0d2
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step2">
+            <processingStepDescription>TextRecognition</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                model_class: WordLevelTrOCR
+                model_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+                processor: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                processor_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+            </processingStepSettings>
+        </Processing>
+    </Description>
+    <ReadingOrder>
+        <OrderedGroup ID="ro">
+            <ElementRef ID="ro_kb-fg-001_005_textline0" REF="kb-fg-001_005_textline0" />
+            <ElementRef ID="ro_kb-fg-001_005_textline1" REF="kb-fg-001_005_textline1" />
+            <ElementRef ID="ro_kb-fg-001_005_textline2" REF="kb-fg-001_005_textline2" />
+        </OrderedGroup>
+    </ReadingOrder>
+    <Layout>
+        <Page WIDTH="3024" HEIGHT="4032" PC="0.7679" PHYSICAL_IMG_NR="0" ID="_kb-fg-001_005">
+            <TopMargin />
+            <LeftMargin />
+            <RightMargin />
+            <BottomMargin />
+            <PrintSpace>
+                
+                <TextBlock ID="kb-fg-001_005" HPOS="0" VPOS="0" HEIGHT="4032" WIDTH="3024" CS="false">
+                    <Shape>
+                        <Polygon POINTS="0,0 3024,0 3024,4032 0,4032"/>
+                    </Shape>
+                    <TextLine ID="kb-fg-001_005_textline0"  HPOS="746" VPOS="900" HEIGHT="73" WIDTH="1512">
+                        <Shape>
+                            <Polygon POINTS="746,910 746,973 2258,960 2258,900"/>
+                        </Shape>
+                        <String ID="kb-fg-001_005_textline0_word0"  HPOS="746" VPOS="900" HEIGHT="73" WIDTH="126" CONTENT="9." />
+                        <String ID="kb-fg-001_005_textline0_word1"  HPOS="872" VPOS="900" HEIGHT="73" WIDTH="126" CONTENT="5." />
+                        <String ID="kb-fg-001_005_textline0_word2"  HPOS="998" VPOS="900" HEIGHT="73" WIDTH="63" CONTENT="Jan." />
+                        <String ID="kb-fg-001_005_textline0_word3"  HPOS="1061" VPOS="900" HEIGHT="73" WIDTH="126" CONTENT="A." />
+                        <String ID="kb-fg-001_005_textline0_word4"  HPOS="1187" VPOS="900" HEIGHT="73" WIDTH="252" CONTENT="Comenii" />
+                        <String ID="kb-fg-001_005_textline0_word5"  HPOS="1439" VPOS="900" HEIGHT="73" WIDTH="189" CONTENT="Janua" />
+                        <String ID="kb-fg-001_005_textline0_word6"  HPOS="1628" VPOS="900" HEIGHT="73" WIDTH="378" CONTENT="Lingvarerm" />
+                        <String ID="kb-fg-001_005_textline0_word7"  HPOS="2006" VPOS="900" HEIGHT="73" WIDTH="252" CONTENT="reserata" />
+                    </TextLine>
+                    <TextLine ID="kb-fg-001_005_textline1"  HPOS="1231" VPOS="951" HEIGHT="173" WIDTH="1137">
+                        <Shape>
+                            <Polygon POINTS="2368,985 1997,951 1833,982 1524,970 1231,998 1231,1077 1379,1089 1452,1121 1593,1083 1748,1089 1883,1124 2015,1071 2353,1074 2368,1064"/>
+                        </Shape>
+                        <String ID="kb-fg-001_005_textline1_word0"  HPOS="1231" VPOS="951" HEIGHT="173" WIDTH="189" CONTENT="aurea;" />
+                        <String ID="kb-fg-001_005_textline1_word1"  HPOS="1420" VPOS="951" HEIGHT="173" WIDTH="379" CONTENT="öfwersött" />
+                        <String ID="kb-fg-001_005_textline1_word2"  HPOS="1799" VPOS="951" HEIGHT="173" WIDTH="142" CONTENT="på" />
+                        <String ID="kb-fg-001_005_textline1_word3"  HPOS="1941" VPOS="951" HEIGHT="173" WIDTH="332" CONTENT="Närwiska." />
+                        <String ID="kb-fg-001_005_textline1_word4"  HPOS="2273" VPOS="951" HEIGHT="173" WIDTH="95" CONTENT="8.o" />
+                    </TextLine>
+                    <TextLine ID="kb-fg-001_005_textline2"  HPOS="863" VPOS="1436" HEIGHT="173" WIDTH="1193">
+                        <Shape>
+                            <Polygon POINTS="863,1609 1757,1537 2022,1534 2056,1518 2056,1439 1779,1436 1669,1471 1398,1467 1269,1436 1190,1493 1052,1505 976,1471 863,1489"/>
+                        </Shape>
+                        <String ID="kb-fg-001_005_textline2_word0"  HPOS="863" VPOS="1436" HEIGHT="173" WIDTH="397" CONTENT="bland" />
+                        <String ID="kb-fg-001_005_textline2_word1"  HPOS="1260" VPOS="1436" HEIGHT="173" WIDTH="398" CONTENT="Iulandila." />
+                        <String ID="kb-fg-001_005_textline2_word2"  HPOS="1658" VPOS="1436" HEIGHT="173" WIDTH="248" CONTENT="8o" />
+                        <String ID="kb-fg-001_005_textline2_word3"  HPOS="1906" VPOS="1436" HEIGHT="173" WIDTH="150" CONTENT="24." />
+                    </TextLine>
+                </TextBlock>
+            </PrintSpace>
+        </Page>
+    </Layout>
+</alto>

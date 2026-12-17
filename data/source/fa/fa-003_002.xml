@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-4.xsd">
+    <Description>
+        <MeasurementUnit>pixel</MeasurementUnit>
+        <sourceImageInformation>
+            <fileName>kb-fa-003_002.jpg</fileName>
+        </sourceImageInformation>
+        <Processing ID="general">
+            <processingDateTime>2026-12-01T10:50:00.345167</processingDateTime>
+            <processingSoftware>
+                <softwareCreator>ai@riksarkivet.se</softwareCreator>
+                <softwareName>htrflow</softwareName>
+                <softwareVersion>0.2.6</softwareVersion>
+                <applicationDescription>htrflow is developed at Riksarkivet's AI-lab as an open-source package to simplify HTR</applicationDescription>
+            </processingSoftware>
+        </Processing>
+        <Processing ID="step1">
+            <processingStepDescription>Segmentation</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/yolo26s-handwritten-lines-2
+                model_class: YOLO
+                model_version: 56364751f2e75f76891bb512985035c85520f0d2
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step2">
+            <processingStepDescription>TextRecognition</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                model_class: WordLevelTrOCR
+                model_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+                processor: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                processor_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+            </processingStepSettings>
+        </Processing>
+    </Description>
+    <ReadingOrder>
+        <OrderedGroup ID="ro">
+            <ElementRef ID="ro_kb-fa-003_002_textline0" REF="kb-fa-003_002_textline0" />
+            <ElementRef ID="ro_kb-fa-003_002_textline1" REF="kb-fa-003_002_textline1" />
+            <ElementRef ID="ro_kb-fa-003_002_textline2" REF="kb-fa-003_002_textline2" />
+            <ElementRef ID="ro_kb-fa-003_002_textline3" REF="kb-fa-003_002_textline3" />
+        </OrderedGroup>
+    </ReadingOrder>
+    <Layout>
+        <Page WIDTH="3024" HEIGHT="4032" PC="0.7784" PHYSICAL_IMG_NR="0" ID="_kb-fa-003_002">
+            <TopMargin />
+            <LeftMargin />
+            <RightMargin />
+            <BottomMargin />
+            <PrintSpace>
+                
+                <TextBlock ID="kb-fa-003_002" HPOS="0" VPOS="0" HEIGHT="4032" WIDTH="3024" CS="false">
+                    <Shape>
+                        <Polygon POINTS="0,0 3024,0 3024,4032 0,4032"/>
+                    </Shape>
+                    <TextLine ID="kb-fa-003_002_textline0"  HPOS="1004" VPOS="337" HEIGHT="267" WIDTH="1749">
+                        <Shape>
+                            <Polygon POINTS="2753,428 2441,378 2293,396 1956,337 1981,346 1660,390 1074,406 1004,425 1004,519 1534,472 1716,507 1918,469 2176,475 2412,516 2513,595 2749,604"/>
+                        </Shape>
+                        <String ID="kb-fa-003_002_textline0_word0"  HPOS="1004" VPOS="337" HEIGHT="267" WIDTH="291" CONTENT="Pastor" />
+                        <String ID="kb-fa-003_002_textline0_word1"  HPOS="1295" VPOS="337" HEIGHT="267" WIDTH="364" CONTENT="regenerans" />
+                        <String ID="kb-fa-003_002_textline0_word2"  HPOS="1659" VPOS="337" HEIGHT="267" WIDTH="219" CONTENT="fac." />
+                        <String ID="kb-fa-003_002_textline0_word3"  HPOS="1878" VPOS="337" HEIGHT="267" WIDTH="146" CONTENT="11." />
+                        <String ID="kb-fa-003_002_textline0_word4"  HPOS="2024" VPOS="337" HEIGHT="267" WIDTH="364" CONTENT="adelmina" />
+                        <String ID="kb-fa-003_002_textline0_word5"  HPOS="2388" VPOS="337" HEIGHT="267" WIDTH="365" CONTENT="disponto¬" />
+                    </TextLine>
+                    <TextLine ID="kb-fa-003_002_textline1"  HPOS="1004" VPOS="491" HEIGHT="220" WIDTH="1449">
+                        <Shape>
+                            <Polygon POINTS="2453,579 2381,519 2126,491 1556,544 1004,526 1004,693 1137,711 1694,645 1949,670 2079,642 2324,696 2444,696"/>
+                        </Shape>
+                        <String ID="kb-fa-003_002_textline1_word0"  HPOS="1004" VPOS="491" HEIGHT="220" WIDTH="241" CONTENT="Pastor" />
+                        <String ID="kb-fa-003_002_textline1_word1"  HPOS="1245" VPOS="491" HEIGHT="220" WIDTH="181" CONTENT="Suos" />
+                        <String ID="kb-fa-003_002_textline1_word2"  HPOS="1426" VPOS="491" HEIGHT="220" WIDTH="423" CONTENT="coronans." />
+                        <String ID="kb-fa-003_002_textline1_word3"  HPOS="1849" VPOS="491" HEIGHT="220" WIDTH="121" CONTENT="111." />
+                        <String ID="kb-fa-003_002_textline1_word4"  HPOS="1970" VPOS="491" HEIGHT="220" WIDTH="241" CONTENT="adelr." />
+                        <String ID="kb-fa-003_002_textline1_word5"  HPOS="2211" VPOS="491" HEIGHT="220" WIDTH="242" CONTENT="disp¬" />
+                    </TextLine>
+                    <TextLine ID="kb-fa-003_002_textline2"  HPOS="1004" VPOS="655" HEIGHT="198" WIDTH="1695">
+                        <Shape>
+                            <Polygon POINTS="1004,705 1004,853 1184,774 1319,831 1565,768 1738,825 1921,822 2038,774 2249,781 2343,834 2482,803 2699,825 2690,730 2277,702 2091,655 1940,683 1697,655 1130,721"/>
+                        </Shape>
+                        <String ID="kb-fa-003_002_textline2_word0"  HPOS="1004" VPOS="655" HEIGHT="198" WIDTH="211" CONTENT="Laps" />
+                        <String ID="kb-fa-003_002_textline2_word1"  HPOS="1215" VPOS="655" HEIGHT="198" WIDTH="354" CONTENT="Angularis" />
+                        <String ID="kb-fa-003_002_textline2_word2"  HPOS="1569" VPOS="655" HEIGHT="198" WIDTH="141" CONTENT="/:" />
+                        <String ID="kb-fa-003_002_textline2_word3"  HPOS="1710" VPOS="655" HEIGHT="198" WIDTH="282" CONTENT="dryper" />
+                        <String ID="kb-fa-003_002_textline2_word4"  HPOS="1992" VPOS="655" HEIGHT="198" WIDTH="353" CONTENT="Adelrinæ" />
+                        <String ID="kb-fa-003_002_textline2_word5"  HPOS="2345" VPOS="655" HEIGHT="198" WIDTH="354" CONTENT="penetralis" />
+                    </TextLine>
+                    <TextLine ID="kb-fa-003_002_textline3"  HPOS="1121" VPOS="771" HEIGHT="211" WIDTH="1159">
+                        <Shape>
+                            <Polygon POINTS="1121,796 1121,922 1754,904 1842,913 2019,982 2280,904 2274,806 2022,790 1924,834 1751,834 1581,771 1537,828 1313,837 1200,778"/>
+                        </Shape>
+                        <String ID="kb-fa-003_002_textline3_word0"  HPOS="1121" VPOS="771" HEIGHT="211" WIDTH="338" CONTENT="binarius" />
+                        <String ID="kb-fa-003_002_textline3_word1"  HPOS="1459" VPOS="771" HEIGHT="211" WIDTH="434" CONTENT="Naturarium" />
+                        <String ID="kb-fa-003_002_textline3_word2"  HPOS="1893" VPOS="771" HEIGHT="211" WIDTH="387" CONTENT="Messiä." />
+                    </TextLine>
+                </TextBlock>
+            </PrintSpace>
+        </Page>
+    </Layout>
+</alto>

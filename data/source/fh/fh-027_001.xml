@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-4.xsd">
+    <Description>
+        <MeasurementUnit>pixel</MeasurementUnit>
+        <sourceImageInformation>
+            <fileName>kb-fh-027_001.jpg</fileName>
+        </sourceImageInformation>
+        <Processing ID="general">
+            <processingDateTime>2026-12-01T11:01:44.124037</processingDateTime>
+            <processingSoftware>
+                <softwareCreator>ai@riksarkivet.se</softwareCreator>
+                <softwareName>htrflow</softwareName>
+                <softwareVersion>0.2.6</softwareVersion>
+                <applicationDescription>htrflow is developed at Riksarkivet's AI-lab as an open-source package to simplify HTR</applicationDescription>
+            </processingSoftware>
+        </Processing>
+        <Processing ID="step1">
+            <processingStepDescription>Segmentation</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/yolo26s-handwritten-lines-2
+                model_class: YOLO
+                model_version: 56364751f2e75f76891bb512985035c85520f0d2
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step2">
+            <processingStepDescription>TextRecognition</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                model_class: WordLevelTrOCR
+                model_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+                processor: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                processor_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+            </processingStepSettings>
+        </Processing>
+    </Description>
+    <ReadingOrder>
+        <OrderedGroup ID="ro">
+            <ElementRef ID="ro_kb-fh-027_001_textline0" REF="kb-fh-027_001_textline0" />
+            <ElementRef ID="ro_kb-fh-027_001_textline1" REF="kb-fh-027_001_textline1" />
+        </OrderedGroup>
+    </ReadingOrder>
+    <Layout>
+        <Page WIDTH="3024" HEIGHT="4032" PC="0.8921" PHYSICAL_IMG_NR="0" ID="_kb-fh-027_001">
+            <TopMargin />
+            <LeftMargin />
+            <RightMargin />
+            <BottomMargin />
+            <PrintSpace>
+                
+                <TextBlock ID="kb-fh-027_001" HPOS="0" VPOS="0" HEIGHT="4032" WIDTH="3024" CS="false">
+                    <Shape>
+                        <Polygon POINTS="0,0 3024,0 3024,4032 0,4032"/>
+                    </Shape>
+                    <TextLine ID="kb-fh-027_001_textline0"  HPOS="1108" VPOS="1927" HEIGHT="82" WIDTH="318">
+                        <Shape>
+                            <Polygon POINTS="1108,1937 1108,2003 1121,2006 1247,2003 1395,2009 1426,2000 1426,1940 1414,1927 1357,1927 1304,1946 1247,1927 1203,1952 1178,1949 1156,1934"/>
+                        </Shape>
+                        <String ID="kb-fh-027_001_textline0_word0"  HPOS="1108" VPOS="1927" HEIGHT="82" WIDTH="106" CONTENT="I." />
+                        <String ID="kb-fh-027_001_textline0_word1"  HPOS="1214" VPOS="1927" HEIGHT="82" WIDTH="106" CONTENT="N." />
+                        <String ID="kb-fh-027_001_textline0_word2"  HPOS="1320" VPOS="1927" HEIGHT="82" WIDTH="106" CONTENT="27" />
+                    </TextLine>
+                    <TextLine ID="kb-fh-027_001_textline1"  HPOS="1152" VPOS="2167" HEIGHT="85" WIDTH="208">
+                        <Shape>
+                            <Polygon POINTS="1152,2167 1152,2249 1310,2245 1345,2252 1360,2242 1360,2195 1354,2189 1291,2186 1228,2176 1212,2167"/>
+                        </Shape>
+                        <String ID="kb-fh-027_001_textline1_word0"  HPOS="1152" VPOS="2167" HEIGHT="85" WIDTH="208" CONTENT="Saknas" />
+                    </TextLine>
+                </TextBlock>
+            </PrintSpace>
+        </Page>
+    </Layout>
+</alto>

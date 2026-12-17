@@ -1,0 +1,161 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-4.xsd">
+    <Description>
+        <MeasurementUnit>pixel</MeasurementUnit>
+        <sourceImageInformation>
+            <fileName>kb-fm-074_001.jpg</fileName>
+        </sourceImageInformation>
+        <Processing ID="general">
+            <processingDateTime>2026-12-12T12:27:52.146694</processingDateTime>
+            <processingSoftware>
+                <softwareCreator>ai@riksarkivet.se</softwareCreator>
+                <softwareName>htrflow</softwareName>
+                <softwareVersion>0.2.6</softwareVersion>
+                <applicationDescription>htrflow is developed at Riksarkivet's AI-lab as an open-source package to simplify HTR</applicationDescription>
+            </processingSoftware>
+        </Processing>
+        <Processing ID="step1">
+            <processingStepDescription>ClassifyPages</processingStepDescription>
+            <processingStepSettings>
+                model: ufal/vit-historical-page
+                revision: v3.4
+                skip: none
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step2">
+            <processingStepDescription>Segmentation</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/yolo26s-handwritten-lines-2
+                model_class: YOLO
+                model_version: 56364751f2e75f76891bb512985035c85520f0d2
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step3">
+            <processingStepDescription>AddKrakenLines</processingStepDescription>
+            <processingStepSettings>
+                kraken: segment -bl (default model)
+                max_covered: 0.5
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step4">
+            <processingStepDescription>TextRecognition</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                model_class: WordLevelTrOCR
+                model_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+                processor: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                processor_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step5">
+            <processingStepDescription>DotsLines</processingStepDescription>
+            <processingStepSettings>
+                model: rednote-hilab/dots.mocr
+                pad: 0.5 x line height left and right
+                lines: 8 read, 0 retried, 0 kept from HTRflow, 0 cut where they ran on into the next line
+            </processingStepSettings>
+        </Processing>
+    </Description>
+    <ReadingOrder>
+        <OrderedGroup ID="ro">
+            <ElementRef ID="ro_kb-fm-074_001_textline0" REF="kb-fm-074_001_textline0"/>
+            <ElementRef ID="ro_kb-fm-074_001_textline1" REF="kb-fm-074_001_textline1"/>
+            <ElementRef ID="ro_kb-fm-074_001_textline2" REF="kb-fm-074_001_textline2"/>
+            <ElementRef ID="ro_kb-fm-074_001_textline3" REF="kb-fm-074_001_textline3"/>
+            <ElementRef ID="ro_kb-fm-074_001_textline4" REF="kb-fm-074_001_textline4"/>
+            <ElementRef ID="ro_kb-fm-074_001_textline5" REF="kb-fm-074_001_textline5"/>
+            <ElementRef ID="ro_kb-fm-074_001_textline6" REF="kb-fm-074_001_textline6"/>
+            <ElementRef ID="ro_kb-fm-074_001_textline7" REF="kb-fm-074_001_textline7"/>
+        </OrderedGroup>
+    </ReadingOrder>
+    <Layout>
+        <Page WIDTH="3024" HEIGHT="4032" PC="0.5657" PHYSICAL_IMG_NR="0" ID="_kb-fm-074_001">
+            <TopMargin/>
+            <LeftMargin/>
+            <RightMargin/>
+            <BottomMargin/>
+            <PrintSpace>
+                
+                <TextBlock ID="kb-fm-074_001" HPOS="0" VPOS="0" HEIGHT="4032" WIDTH="3024" CS="false">
+                    <Shape>
+                        <Polygon POINTS="0,0 3024,0 3024,4032 0,4032"/>
+                    </Shape>
+                    <TextLine ID="kb-fm-074_001_textline0" HPOS="365" VPOS="274" HEIGHT="119" WIDTH="699">
+                        <Shape>
+                            <Polygon POINTS="365,274 368,387 576,390 737,378 863,393 1023,390 1064,378 1064,315 1007,299 620,299 538,286 365,299"/>
+                        </Shape>
+                        <String ID="kb-fm-074_001_textline0_word0" HPOS="365" VPOS="274" HEIGHT="119" WIDTH="82" CONTENT="R."/>
+                        <String ID="kb-fm-074_001_textline0_word1" HPOS="447" VPOS="274" HEIGHT="119" WIDTH="82" CONTENT="m."/>
+                        <String ID="kb-fm-074_001_textline0_word2" HPOS="529" VPOS="274" HEIGHT="119" WIDTH="123" CONTENT="74."/>
+                        <String ID="kb-fm-074_001_textline0_word3" HPOS="652" VPOS="274" HEIGHT="119" WIDTH="41" CONTENT="1"/>
+                        <String ID="kb-fm-074_001_textline0_word4" HPOS="693" VPOS="274" HEIGHT="119" WIDTH="206" CONTENT="vol.,"/>
+                        <String ID="kb-fm-074_001_textline0_word5" HPOS="899" VPOS="274" HEIGHT="119" WIDTH="165" CONTENT="4:0."/>
+                        </TextLine>
+                    <TextLine ID="kb-fm-074_001_textline1" HPOS="730" VPOS="696" HEIGHT="100" WIDTH="539">
+                        <Shape>
+                            <Polygon POINTS="730,699 730,793 913,796 1039,784 1143,790 1269,778 1269,715 1237,699 1137,711 825,711 796,696"/>
+                        </Shape>
+                        <String ID="kb-fm-074_001_textline1_word0" HPOS="730" VPOS="696" HEIGHT="100" WIDTH="270" CONTENT="Ducati,"/>
+                        <String ID="kb-fm-074_001_textline1_word1" HPOS="1000" VPOS="696" HEIGHT="100" WIDTH="269" CONTENT="Pericle"/>
+                        </TextLine>
+                    <TextLine ID="kb-fm-074_001_textline2" HPOS="733" VPOS="916" HEIGHT="85" WIDTH="1701">
+                        <Shape>
+                            <Polygon POINTS="2434,922 733,916 733,989 2349,1001 2431,989"/>
+                        </Shape>
+                        <String ID="kb-fm-074_001_textline2_word0" HPOS="733" VPOS="916" HEIGHT="85" WIDTH="216" CONTENT="Etruria"/>
+                        <String ID="kb-fm-074_001_textline2_word1" HPOS="949" VPOS="916" HEIGHT="85" WIDTH="216" CONTENT="antica."/>
+                        <String ID="kb-fm-074_001_textline2_word2" HPOS="1165" VPOS="916" HEIGHT="85" WIDTH="124" CONTENT="1-2."/>
+                        <String ID="kb-fm-074_001_textline2_word3" HPOS="1289" VPOS="916" HEIGHT="85" WIDTH="247" CONTENT="[Torino,"/>
+                        <String ID="kb-fm-074_001_textline2_word4" HPOS="1536" VPOS="916" HEIGHT="85" WIDTH="186" CONTENT="Milano"/>
+                        <String ID="kb-fm-074_001_textline2_word5" HPOS="1722" VPOS="916" HEIGHT="85" WIDTH="93" CONTENT="..."/>
+                        <String ID="kb-fm-074_001_textline2_word6" HPOS="1815" VPOS="916" HEIGHT="85" WIDTH="186" CONTENT="1925.]"/>
+                        <String ID="kb-fm-074_001_textline2_word7" HPOS="2001" VPOS="916" HEIGHT="85" WIDTH="247" CONTENT="Översatt"/>
+                        <String ID="kb-fm-074_001_textline2_word8" HPOS="2248" VPOS="916" HEIGHT="85" WIDTH="93" CONTENT="för"/>
+                        <String ID="kb-fm-074_001_textline2_word9" HPOS="2341" VPOS="916" HEIGHT="85" WIDTH="93" CONTENT="Sv."/>
+                        </TextLine>
+                    <TextLine ID="kb-fm-074_001_textline3" HPOS="737" VPOS="1014" HEIGHT="79" WIDTH="1225">
+                        <Shape>
+                            <Polygon POINTS="737,1023 737,1093 1962,1089 1962,1033 1842,1014"/>
+                        </Shape>
+                        <String ID="kb-fm-074_001_textline3_word0" HPOS="737" VPOS="1014" HEIGHT="79" WIDTH="350" CONTENT="arkeologiska"/>
+                        <String ID="kb-fm-074_001_textline3_word1" HPOS="1087" VPOS="1014" HEIGHT="79" WIDTH="292" CONTENT="institutet"/>
+                        <String ID="kb-fm-074_001_textline3_word2" HPOS="1379" VPOS="1014" HEIGHT="79" WIDTH="29" CONTENT="i"/>
+                        <String ID="kb-fm-074_001_textline3_word3" HPOS="1408" VPOS="1014" HEIGHT="79" WIDTH="88" CONTENT="Rom"/>
+                        <String ID="kb-fm-074_001_textline3_word4" HPOS="1496" VPOS="1014" HEIGHT="79" WIDTH="58" CONTENT="av"/>
+                        <String ID="kb-fm-074_001_textline3_word5" HPOS="1554" VPOS="1014" HEIGHT="79" WIDTH="146" CONTENT="Frida"/>
+                        <String ID="kb-fm-074_001_textline3_word6" HPOS="1700" VPOS="1014" HEIGHT="79" WIDTH="262" CONTENT="Billberg."/>
+                        </TextLine>
+                    <TextLine ID="kb-fm-074_001_textline4" HPOS="733" VPOS="1111" HEIGHT="86" WIDTH="353">
+                        <Shape>
+                            <Polygon POINTS="733,1115 733,1193 1074,1197 1086,1190 1086,1127 1074,1121 1011,1115 982,1124 869,1124 765,1111"/>
+                        </Shape>
+                        <String ID="kb-fm-074_001_textline4_word0" HPOS="733" VPOS="1111" HEIGHT="86" WIDTH="353" CONTENT="Maskinskrift."/>
+                        </TextLine>
+                    <TextLine ID="kb-fm-074_001_textline5" HPOS="746" VPOS="2998" HEIGHT="92" WIDTH="690">
+                        <Shape>
+                            <Polygon POINTS="746,3008 746,3087 762,3090 1354,3087 1436,3074 1436,3020 1370,3008 1011,3011 954,2998"/>
+                        </Shape>
+                        <String ID="kb-fm-074_001_textline5_word0" HPOS="746" VPOS="2998" HEIGHT="92" WIDTH="330" CONTENT="Proveniens:"/>
+                        <String ID="kb-fm-074_001_textline5_word1" HPOS="1076" VPOS="2998" HEIGHT="92" WIDTH="120" CONTENT="Gåva"/>
+                        <String ID="kb-fm-074_001_textline5_word2" HPOS="1196" VPOS="2998" HEIGHT="92" WIDTH="60" CONTENT="av"/>
+                        <String ID="kb-fm-074_001_textline5_word3" HPOS="1256" VPOS="2998" HEIGHT="92" WIDTH="180" CONTENT="övers."/>
+                        </TextLine>
+                    <TextLine ID="kb-fm-074_001_textline6" HPOS="661" VPOS="3266" HEIGHT="180" WIDTH="690">
+                        <Shape>
+                            <Polygon POINTS="661,3266 661,3417 677,3424 828,3417 932,3433 1137,3424 1275,3446 1351,3433 1351,3294 1332,3285 998,3288 841,3329 721,3266"/>
+                        </Shape>
+                        <String ID="kb-fm-074_001_textline6_word0" HPOS="661" VPOS="3266" HEIGHT="180" WIDTH="307" CONTENT="Àven"/>
+                        <String ID="kb-fm-074_001_textline6_word1" HPOS="968" VPOS="3266" HEIGHT="180" WIDTH="230" CONTENT="MfH"/>
+                        <String ID="kb-fm-074_001_textline6_word2" HPOS="1198" VPOS="3266" HEIGHT="180" WIDTH="153" CONTENT="45"/>
+                        </TextLine>
+                    <TextLine ID="kb-fm-074_001_textline7" HPOS="752" VPOS="3603" HEIGHT="104" WIDTH="224">
+                        <Shape>
+                            <Polygon POINTS="752,3616 752,3701 841,3707 976,3691 976,3628 967,3619 967,3603 834,3603 815,3609"/>
+                        </Shape>
+                        <String ID="kb-fm-074_001_textline7_word0" HPOS="752" VPOS="3603" HEIGHT="104" WIDTH="224" CONTENT="1950/14."/>
+                        </TextLine>
+                </TextBlock>
+            </PrintSpace>
+        </Page>
+    </Layout>
+</alto>

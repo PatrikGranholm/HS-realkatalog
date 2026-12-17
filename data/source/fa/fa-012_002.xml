@@ -1,0 +1,198 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-4.xsd">
+    <Description>
+        <MeasurementUnit>pixel</MeasurementUnit>
+        <sourceImageInformation>
+            <fileName>kb-fa-012_002.jpg</fileName>
+        </sourceImageInformation>
+        <Processing ID="general">
+            <processingDateTime>2026-12-12T12:01:17.861388</processingDateTime>
+            <processingSoftware>
+                <softwareCreator>ai@riksarkivet.se</softwareCreator>
+                <softwareName>htrflow</softwareName>
+                <softwareVersion>0.2.6</softwareVersion>
+                <applicationDescription>htrflow is developed at Riksarkivet's AI-lab as an open-source package to simplify HTR</applicationDescription>
+            </processingSoftware>
+        </Processing>
+        <Processing ID="step1">
+            <processingStepDescription>ClassifyPages</processingStepDescription>
+            <processingStepSettings>
+                model: ufal/vit-historical-page
+                revision: v3.4
+                skip: none
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step2">
+            <processingStepDescription>Segmentation</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/yolo26s-handwritten-lines-2
+                model_class: YOLO
+                model_version: 56364751f2e75f76891bb512985035c85520f0d2
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step3">
+            <processingStepDescription>AddKrakenLines</processingStepDescription>
+            <processingStepSettings>
+                kraken: segment -bl (default model)
+                max_covered: 0.5
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step4">
+            <processingStepDescription>TextRecognition</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                model_class: WordLevelTrOCR
+                model_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+                processor: Riksarkivet/trocr-base-handwritten-hist-swe-2
+                processor_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
+            </processingStepSettings>
+        </Processing>
+        <Processing ID="step5">
+            <processingStepDescription>DotsLines</processingStepDescription>
+            <processingStepSettings>
+                model: rednote-hilab/dots.mocr
+                pad: 0.5 x line height left and right
+                lines: 9 read, 0 retried, 0 kept from HTRflow, 0 cut where they ran on into the next line
+            </processingStepSettings>
+        </Processing>
+    </Description>
+    <ReadingOrder>
+        <OrderedGroup ID="ro">
+            <ElementRef ID="ro_kb-fa-012_002_textline0" REF="kb-fa-012_002_textline0"/>
+            <ElementRef ID="ro_kb-fa-012_002_textline1" REF="kb-fa-012_002_textline1"/>
+            <ElementRef ID="ro_kb-fa-012_002_textline2" REF="kb-fa-012_002_textline2"/>
+            <ElementRef ID="ro_kb-fa-012_002_textline3" REF="kb-fa-012_002_textline3"/>
+            <ElementRef ID="ro_kb-fa-012_002_textline4" REF="kb-fa-012_002_textline4"/>
+            <ElementRef ID="ro_kb-fa-012_002_textline5" REF="kb-fa-012_002_textline5"/>
+            <ElementRef ID="ro_kb-fa-012_002_textline6" REF="kb-fa-012_002_textline6"/>
+            <ElementRef ID="ro_kb-fa-012_002_textline7" REF="kb-fa-012_002_textline7"/>
+            <ElementRef ID="ro_kb-fa-012_002_textline8" REF="kb-fa-012_002_textline8"/>
+        </OrderedGroup>
+    </ReadingOrder>
+    <Layout>
+        <Page WIDTH="3024" HEIGHT="4032" PC="0.7405" PHYSICAL_IMG_NR="0" ID="_kb-fa-012_002">
+            <TopMargin/>
+            <LeftMargin/>
+            <RightMargin/>
+            <BottomMargin/>
+            <PrintSpace>
+                
+                <TextBlock ID="kb-fa-012_002" HPOS="0" VPOS="0" HEIGHT="4032" WIDTH="3024" CS="false">
+                    <Shape>
+                        <Polygon POINTS="0,0 3024,0 3024,4032 0,4032"/>
+                    </Shape>
+                    <TextLine ID="kb-fa-012_002_textline0" HPOS="727" VPOS="938" HEIGHT="104" WIDTH="1591">
+                        <Shape>
+                            <Polygon POINTS="727,938 727,1026 2318,1042 2302,957"/>
+                        </Shape>
+                        <String ID="kb-fa-012_002_textline0_word0" HPOS="727" VPOS="938" HEIGHT="104" WIDTH="72" CONTENT="J."/>
+                        <String ID="kb-fa-012_002_textline0_word1" HPOS="799" VPOS="938" HEIGHT="104" WIDTH="253" CONTENT="Bureus,"/>
+                        <String ID="kb-fa-012_002_textline0_word2" HPOS="1052" VPOS="938" HEIGHT="104" WIDTH="253" CONTENT="Sumlen,"/>
+                        <String ID="kb-fa-012_002_textline0_word3" HPOS="1305" VPOS="938" HEIGHT="104" WIDTH="72" CONTENT="är"/>
+                        <String ID="kb-fa-012_002_textline0_word4" HPOS="1377" VPOS="938" HEIGHT="104" WIDTH="36" CONTENT="i"/>
+                        <String ID="kb-fa-012_002_textline0_word5" HPOS="1413" VPOS="938" HEIGHT="104" WIDTH="217" CONTENT="utdrag"/>
+                        <String ID="kb-fa-012_002_textline0_word6" HPOS="1630" VPOS="938" HEIGHT="104" WIDTH="181" CONTENT="publ."/>
+                        <String ID="kb-fa-012_002_textline0_word7" HPOS="1811" VPOS="938" HEIGHT="104" WIDTH="72" CONTENT="av"/>
+                        <String ID="kb-fa-012_002_textline0_word8" HPOS="1883" VPOS="938" HEIGHT="104" WIDTH="72" CONTENT="G."/>
+                        <String ID="kb-fa-012_002_textline0_word9" HPOS="1955" VPOS="938" HEIGHT="104" WIDTH="72" CONTENT="E."/>
+                        <String ID="kb-fa-012_002_textline0_word10" HPOS="2027" VPOS="938" HEIGHT="104" WIDTH="291" CONTENT="Klemming"/>
+                        </TextLine>
+                    <TextLine ID="kb-fa-012_002_textline1" HPOS="724" VPOS="1058" HEIGHT="82" WIDTH="1235">
+                        <Shape>
+                            <Polygon POINTS="724,1058 724,1134 1959,1140 1952,1077 1867,1058"/>
+                        </Shape>
+                        <String ID="kb-fa-012_002_textline1_word0" HPOS="724" VPOS="1058" HEIGHT="82" WIDTH="36" CONTENT="i"/>
+                        <String ID="kb-fa-012_002_textline1_word1" HPOS="760" VPOS="1058" HEIGHT="82" WIDTH="254" CONTENT="tidskr."/>
+                        <String ID="kb-fa-012_002_textline1_word2" HPOS="1014" VPOS="1058" HEIGHT="82" WIDTH="254" CONTENT="Svenska"/>
+                        <String ID="kb-fa-012_002_textline1_word3" HPOS="1268" VPOS="1058" HEIGHT="82" WIDTH="400" CONTENT="landsmålen,"/>
+                        <String ID="kb-fa-012_002_textline1_word4" HPOS="1668" VPOS="1058" HEIGHT="82" WIDTH="73" CONTENT="h."/>
+                        <String ID="kb-fa-012_002_textline1_word5" HPOS="1741" VPOS="1058" HEIGHT="82" WIDTH="145" CONTENT="1886"/>
+                        <String ID="kb-fa-012_002_textline1_word6" HPOS="1886" VPOS="1058" HEIGHT="82" WIDTH="73" CONTENT="A."/>
+                        </TextLine>
+                    <TextLine ID="kb-fa-012_002_textline2" HPOS="711" VPOS="1165" HEIGHT="101" WIDTH="1544">
+                        <Shape>
+                            <Polygon POINTS="711,1165 711,1244 1934,1266 2255,1247 2255,1178 2223,1165"/>
+                        </Shape>
+                        <String ID="kb-fa-012_002_textline2_word0" HPOS="711" VPOS="1165" HEIGHT="101" WIDTH="463" CONTENT="J.Nordlander"/>
+                        <String ID="kb-fa-012_002_textline2_word1" HPOS="1174" VPOS="1165" HEIGHT="101" WIDTH="116" CONTENT="har"/>
+                        <String ID="kb-fa-012_002_textline2_word2" HPOS="1290" VPOS="1165" HEIGHT="101" WIDTH="39" CONTENT="i"/>
+                        <String ID="kb-fa-012_002_textline2_word3" HPOS="1329" VPOS="1165" HEIGHT="101" WIDTH="193" CONTENT="Språk"/>
+                        <String ID="kb-fa-012_002_textline2_word4" HPOS="1522" VPOS="1165" HEIGHT="101" WIDTH="116" CONTENT="och"/>
+                        <String ID="kb-fa-012_002_textline2_word5" HPOS="1638" VPOS="1165" HEIGHT="101" WIDTH="193" CONTENT="stil,"/>
+                        <String ID="kb-fa-012_002_textline2_word6" HPOS="1831" VPOS="1165" HEIGHT="101" WIDTH="232" CONTENT="årg.9:"/>
+                        <String ID="kb-fa-012_002_textline2_word7" HPOS="2063" VPOS="1165" HEIGHT="101" WIDTH="192" CONTENT="H.1/2"/>
+                        </TextLine>
+                    <TextLine ID="kb-fa-012_002_textline3" HPOS="715" VPOS="1282" HEIGHT="85" WIDTH="1477">
+                        <Shape>
+                            <Polygon POINTS="715,1282 715,1357 2192,1367 2192,1294 2157,1282"/>
+                        </Shape>
+                        <String ID="kb-fa-012_002_textline3_word0" HPOS="715" VPOS="1282" HEIGHT="85" WIDTH="180" CONTENT="publ."/>
+                        <String ID="kb-fa-012_002_textline3_word1" HPOS="895" VPOS="1282" HEIGHT="85" WIDTH="432" CONTENT="Anmärkningar"/>
+                        <String ID="kb-fa-012_002_textline3_word2" HPOS="1327" VPOS="1282" HEIGHT="85" WIDTH="144" CONTENT="till"/>
+                        <String ID="kb-fa-012_002_textline3_word3" HPOS="1471" VPOS="1282" HEIGHT="85" WIDTH="72" CONTENT="J."/>
+                        <String ID="kb-fa-012_002_textline3_word4" HPOS="1543" VPOS="1282" HEIGHT="85" WIDTH="180" CONTENT="Burei"/>
+                        <String ID="kb-fa-012_002_textline3_word5" HPOS="1723" VPOS="1282" HEIGHT="85" WIDTH="252" CONTENT="Sumlen,"/>
+                        <String ID="kb-fa-012_002_textline3_word6" HPOS="1975" VPOS="1282" HEIGHT="85" WIDTH="144" CONTENT="utg."/>
+                        <String ID="kb-fa-012_002_textline3_word7" HPOS="2119" VPOS="1282" HEIGHT="85" WIDTH="73" CONTENT="av"/>
+                        </TextLine>
+                    <TextLine ID="kb-fa-012_002_textline4" HPOS="718" VPOS="1379" HEIGHT="95" WIDTH="431">
+                        <Shape>
+                            <Polygon POINTS="718,1386 718,1474 938,1461 1055,1461 1121,1471 1149,1461 1149,1401 1077,1386 957,1392 913,1379"/>
+                        </Shape>
+                        <String ID="kb-fa-012_002_textline4_word0" HPOS="718" VPOS="1379" HEIGHT="95" WIDTH="431" CONTENT="G.E.Klemming."/>
+                        </TextLine>
+                    <TextLine ID="kb-fa-012_002_textline5" HPOS="730" VPOS="1571" HEIGHT="189" WIDTH="1881">
+                        <Shape>
+                            <Polygon POINTS="730,1571 730,1685 2069,1704 2472,1760 2611,1745 2611,1628 2362,1634 2069,1597 1656,1638 1326,1581 825,1600"/>
+                        </Shape>
+                        <String ID="kb-fa-012_002_textline5_word0" HPOS="730" VPOS="1571" HEIGHT="189" WIDTH="130" CONTENT="Se"/>
+                        <String ID="kb-fa-012_002_textline5_word1" HPOS="860" VPOS="1571" HEIGHT="189" WIDTH="389" CONTENT="vidare"/>
+                        <String ID="kb-fa-012_002_textline5_word2" HPOS="1249" VPOS="1571" HEIGHT="189" WIDTH="584" CONTENT="Iromovend"/>
+                        <String ID="kb-fa-012_002_textline5_word3" HPOS="1833" VPOS="1571" HEIGHT="189" WIDTH="778" CONTENT="bibliografi!"/>
+                        </TextLine>
+                    <TextLine ID="kb-fa-012_002_textline6" HPOS="711" VPOS="1795" HEIGHT="82" WIDTH="1642">
+                        <Shape>
+                            <Polygon POINTS="2353,1823 2135,1795 1606,1817 721,1808 711,1877 2343,1877"/>
+                        </Shape>
+                        <String ID="kb-fa-012_002_textline6_word0" HPOS="711" VPOS="1795" HEIGHT="82" WIDTH="71" CONTENT="J."/>
+                        <String ID="kb-fa-012_002_textline6_word1" HPOS="782" VPOS="1795" HEIGHT="82" WIDTH="250" CONTENT="Bureuş,"/>
+                        <String ID="kb-fa-012_002_textline6_word2" HPOS="1032" VPOS="1795" HEIGHT="82" WIDTH="214" CONTENT="Sumlen"/>
+                        <String ID="kb-fa-012_002_textline6_word3" HPOS="1246" VPOS="1795" HEIGHT="82" WIDTH="71" CONTENT="är"/>
+                        <String ID="kb-fa-012_002_textline6_word4" HPOS="1317" VPOS="1795" HEIGHT="82" WIDTH="36" CONTENT="i"/>
+                        <String ID="kb-fa-012_002_textline6_word5" HPOS="1353" VPOS="1795" HEIGHT="82" WIDTH="214" CONTENT="utdrag"/>
+                        <String ID="kb-fa-012_002_textline6_word6" HPOS="1567" VPOS="1795" HEIGHT="82" WIDTH="357" CONTENT="publicerad"/>
+                        <String ID="kb-fa-012_002_textline6_word7" HPOS="1924" VPOS="1795" HEIGHT="82" WIDTH="71" CONTENT="av"/>
+                        <String ID="kb-fa-012_002_textline6_word8" HPOS="1995" VPOS="1795" HEIGHT="82" WIDTH="36" CONTENT="G"/>
+                        <String ID="kb-fa-012_002_textline6_word9" HPOS="2031" VPOS="1795" HEIGHT="82" WIDTH="36" CONTENT="E"/>
+                        <String ID="kb-fa-012_002_textline6_word10" HPOS="2067" VPOS="1795" HEIGHT="82" WIDTH="286" CONTENT="Klemming"/>
+                        </TextLine>
+                    <TextLine ID="kb-fa-012_002_textline7" HPOS="686" VPOS="1877" HEIGHT="72" WIDTH="1723">
+                        <Shape>
+                            <Polygon POINTS="686,1880 686,1934 1656,1924 2356,1949 2409,1921 2378,1877"/>
+                        </Shape>
+                        <String ID="kb-fa-012_002_textline7_word0" HPOS="686" VPOS="1877" HEIGHT="72" WIDTH="36" CONTENT="i"/>
+                        <String ID="kb-fa-012_002_textline7_word1" HPOS="722" VPOS="1877" HEIGHT="72" WIDTH="179" CONTENT="Nyare"/>
+                        <String ID="kb-fa-012_002_textline7_word2" HPOS="901" VPOS="1877" HEIGHT="72" WIDTH="215" CONTENT="bidrag"/>
+                        <String ID="kb-fa-012_002_textline7_word3" HPOS="1116" VPOS="1877" HEIGHT="72" WIDTH="144" CONTENT="till"/>
+                        <String ID="kb-fa-012_002_textline7_word4" HPOS="1260" VPOS="1877" HEIGHT="72" WIDTH="287" CONTENT="kännedom"/>
+                        <String ID="kb-fa-012_002_textline7_word5" HPOS="1547" VPOS="1877" HEIGHT="72" WIDTH="72" CONTENT="om"/>
+                        <String ID="kb-fa-012_002_textline7_word6" HPOS="1619" VPOS="1877" HEIGHT="72" WIDTH="72" CONTENT="de"/>
+                        <String ID="kb-fa-012_002_textline7_word7" HPOS="1691" VPOS="1877" HEIGHT="72" WIDTH="251" CONTENT="svenska"/>
+                        <String ID="kb-fa-012_002_textline7_word8" HPOS="1942" VPOS="1877" HEIGHT="72" WIDTH="359" CONTENT="landsmålen"/>
+                        <String ID="kb-fa-012_002_textline7_word9" HPOS="2301" VPOS="1877" HEIGHT="72" WIDTH="108" CONTENT="och"/>
+                        </TextLine>
+                    <TextLine ID="kb-fa-012_002_textline8" HPOS="715" VPOS="1924" HEIGHT="79" WIDTH="963">
+                        <Shape>
+                            <Polygon POINTS="1678,1937 1656,1924 1354,1940 715,1937 715,1997 1656,2003 1678,1993"/>
+                        </Shape>
+                        <String ID="kb-fa-012_002_textline8_word0" HPOS="715" VPOS="1924" HEIGHT="79" WIDTH="232" CONTENT="svenskt"/>
+                        <String ID="kb-fa-012_002_textline8_word1" HPOS="947" VPOS="1924" HEIGHT="79" WIDTH="266" CONTENT="folklif."/>
+                        <String ID="kb-fa-012_002_textline8_word2" HPOS="1213" VPOS="1924" HEIGHT="79" WIDTH="133" CONTENT="Bih."/>
+                        <String ID="kb-fa-012_002_textline8_word3" HPOS="1346" VPOS="1924" HEIGHT="79" WIDTH="100" CONTENT="1.2"/>
+                        <String ID="kb-fa-012_002_textline8_word4" HPOS="1446" VPOS="1924" HEIGHT="79" WIDTH="232" CONTENT="(1886)."/>
+                        </TextLine>
+                </TextBlock>
+            </PrintSpace>
+        </Page>
+    </Layout>
+</alto>
