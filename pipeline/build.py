@@ -35,6 +35,7 @@ from PIL import Image, ImageOps
 
 from . import alto
 from .iiif import IIIF_BASE, IIIF_FOLDER
+from .manuscripta import Manuscripta, shelfmarks
 from .parse import join_text, parse_name, read_fields, signum
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -79,7 +80,7 @@ def make_images(src: Path, series: str, stem: str, force: bool) -> tuple[int, in
     return upright
 
 
-def build_series(cfg: dict, local_images: bool, force_images: bool) -> tuple[dict, list[dict], list[dict], list[dict]]:
+def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta: Manuscripta) -> tuple[dict, list[dict], list[dict], list[dict]]:
     sid = cfg["id"]
     folder = SOURCE / sid
     classes = page_classes(folder)
@@ -146,6 +147,11 @@ def build_series(cfg: dict, local_images: bool, force_images: bool) -> tuple[dic
         v["leaves"].append(leaf["id"])
         v["title"] = v["title"] or leaf["title"]
         v["author"] = v["author"] or leaf["author"]
+    # the volume's descriptions in manuscripta.se, by shelfmark (see pipeline/manuscripta.py)
+    for v in volumes.values():
+        n = parse_name(v["leaves"][0])
+        if links := manuscripta.links(shelfmarks(cfg["signum"], n.num, n.suffix, n.num2, n.suffix2)):
+            v["manuscripta"] = links
     # A leaf about a range (Fe 12–13) also counts among the leaves of a volume
     # in the range when that volume's numbering leaves room for it: Fe 13 has
     # _002–_004, its _001 being the leaf about Fe 12–13.
@@ -219,9 +225,10 @@ def main(argv: list[str] | None = None) -> None:
                               [d for d in old_docs if d["r"] == s["id"]])
 
     (OUT / "data" / "leaves").mkdir(parents=True, exist_ok=True)
+    manuscripta = Manuscripta.load()
     for cfg in configs:
         print(f"{cfg['signum']} (data/source/{cfg['id']})")
-        series, volumes, leaves, docs = build_series(cfg, args.images == "local", args.force_images)
+        series, volumes, leaves, docs = build_series(cfg, args.images == "local", args.force_images, manuscripta)
         (OUT / "data" / "leaves" / f"{cfg['id']}.json").write_text(
             json.dumps(leaves, ensure_ascii=False, separators=(",", ":"))
         )
@@ -229,7 +236,8 @@ def main(argv: list[str] | None = None) -> None:
         scripts = Counter(l["script"] for l in leaves)
         found = sum(l["headingLine"] is not None for l in leaves if l["volume"])
         print(f"  {len(volumes)} volumes, {len(leaves)} leaves ({scripts['hw']} handwritten); "
-              f"shelfmark line found on {found} of {sum(1 for l in leaves if l['volume'])}")
+              f"shelfmark line found on {found} of {sum(1 for l in leaves if l['volume'])}; "
+              f"{sum('manuscripta' in v for v in volumes)} in manuscripta.se")
 
     # in the order of data/series.json
     order = [c["id"] for c in all_configs if c["id"] in built]

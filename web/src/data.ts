@@ -21,6 +21,7 @@ export interface Volume {
   author: string | null;
   leaves: string[]; // including a leaf about a range it is in (Fe 12–13 among Fe 13's)
   shared?: string[]; // those leaves
+  manuscripta?: { label: string; url: string }[]; // its descriptions in manuscripta.se
 }
 
 /** [x, y, w, h, text, polygon [x0, y0, x1, y1, ...], words [[x, w], ...]], in page pixels. */

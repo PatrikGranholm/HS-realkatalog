@@ -471,8 +471,14 @@ async function renderLeaf(r: Route): Promise<void> {
   const where = volume ? `${esc(volume.signum)}${n}` : `${esc(leaf.signum)} ${esc(series?.range ?? "")} · seriens titelblad${n}`;
   const heading = leaf.title && volume ? highlight(leaf.title, match) : volume ? esc(volume.signum) : esc(series?.title ?? `${leaf.signum} ${series?.range ?? ""}`);
 
+  // the volume's descriptions in manuscripta.se, as HS-nominalkatalog links a card's shelfmarks
+  const described = own?.manuscripta?.length
+    ? ` <span class="text-subtle">→</span> manuscripta.se: ${own.manuscripta
+        .map((m) => `<a class="inline-flex items-center gap-1" href="${esc(m.url)}" ${NEW_TAB}>${esc(m.label)}${EXT}</a>`)
+        .join(", ")}`
+    : "";
   const fields: [string, string | null | undefined][] = [
-    ["Signum", own ? esc(own.signum) + (volume && volume !== own ? ` <span class="${NOTE}">(visas bland bladen till ${esc(volume.signum)})</span>` : "") : series ? `${esc(series.signum)} ${esc(series.range)}` : null],
+    ["Signum", own ? esc(own.signum) + (volume && volume !== own ? ` <span class="${NOTE}">(visas bland bladen till ${esc(volume.signum)})</span>` : "") + described : series ? `${esc(series.signum)} ${esc(series.range)}` : null],
     ["Serie", series ? `<a href="${hashFor({ series: series.id })}">${esc(series.signum)} ${esc(series.range)}</a>${series.title ? ` · ${esc(series.title)}` : ""}` : null],
     ["Rubrik", leaf.author ? highlight(leaf.author, match) : null],
     ["Skrift", leaf.script ? SCRIPTS[leaf.script] : null],

@@ -17,6 +17,7 @@ So far it covers the F collection, series **Fa–Fm** (Fa, Fb, Fc, Fd, Fe, Ff, F
 data/source/<series>/                leaves as photographed: .jpg (not in git), ALTO .xml, .txt (htrflow)
 data/source/<series>/page_class.tsv  page classifier: TEXT_HW = handwritten
 data/series.json                     which series to build, with signum and title
+data/links/manuscripta.json          KB's manuscripts in manuscripta.se (pipeline/manuscripta.py)
 
 pipeline/ (Python)                   web/ (Vite + TypeScript + Tailwind, static)
   alto.py   ALTO v4 -> lines, words,    MiniSearch (fuzzy, prefix, diacritic folding)
@@ -27,6 +28,7 @@ pipeline/ (Python)                   web/ (Vite + TypeScript + Tailwind, static)
             or local with --images local)
   iiif.py   upright pyramid TIFFs for
             iiif.manuscripta.se
+  manuscripta.py  links to manuscripta.se
 ```
 
 ## Data
@@ -48,6 +50,21 @@ pipeline/ (Python)                   web/ (Vite + TypeScript + Tailwind, static)
   for the upright page. `iiif.py` (and `build.py --images local`) turn them upright.
 - The typed leaves were read with the handwriting model too, so there are many errors.
   That is why the search allows near spellings by default.
+
+## Links to manuscripta.se
+
+As in HS-nominalkatalog, a volume links to its descriptions in manuscripta.se, matched by
+shelfmark. `data/links/manuscripta.json` lists KB's manuscripts there (shelfmark and URL); it is
+committed, and made again from the manuscripta repository's database dump with
+
+```bash
+.venv/bin/python -m pipeline.manuscripta    # reads ../manuscripta/data/msDescs
+```
+
+A volume about a range, Fe 12–13, links to each volume in it, and a range in manuscripta.se,
+"Fe 19-20", to each of its volumes. A volume also links to the parts manuscripta.se describes on
+their own: Fa 10 to Fa 10:1–3, Fe 13 to Fe 13 A–C. "Fl 4a" is a volume of its own, so it is not
+linked from Fl 4.
 
 ## Images
 
@@ -100,6 +117,7 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   leaves, and ← → step through the leaves of the series.
 - **Leaf view** opens as a third column beside the list. Hovering a transcription line
   outlines it on the image, and clicking it zooms there. Clicking a line on the image finds its text. *Visa HTR-rader på bilden* shows
-  every line's outline. The ALTO and text files are linked for each leaf.
+  every line's outline. The ALTO and text files are linked for each leaf, and the volume's
+  descriptions in manuscripta.se beside its shelfmark.
 
 URLs are shareable: `#q=Runica&serie=fa&skrift=hw&blad=fa-001_001`.
