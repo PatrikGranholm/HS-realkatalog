@@ -1,0 +1,16 @@
+[project]
+name = "hs-realkatalog"
+version = "0.1.0"
+description = "Sökapp för KB:s handskrivna realkatalog (lösbladskatalog) med HTR"
+requires-python = ">=3.12"
+dependencies = ["pillow>=10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["pipeline/tests"]
+pythonpath = ["."]
+
+[tool.setuptools]
+packages = ["pipeline"]

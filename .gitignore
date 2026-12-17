@@ -1,0 +1,12 @@
+.venv/
+node_modules/
+web/dist/
+web/public/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# the leaf photographs (~675 MB) are kept outside git; see README
+data/source/**/*.jpg
+data/source/**/*.jpeg
