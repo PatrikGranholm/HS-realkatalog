@@ -1,19 +1,24 @@
 """Build the web app's data and images from data/source.
 
-    python -m pipeline.build [--series fa] [--force-images]
+    python -m pipeline.build [--series fa] [--images iiif|local] [--force-images]
 
-Reads, for each series in data/series.json, the leaves' images (JPEG) and
-HTR (ALTO XML) under data/source/<series>/ and writes
+Reads, for each series in data/series.json, the leaves' HTR (ALTO XML) under
+data/source/<series>/ and writes
 
     web/public/data/catalog.json          series and volumes
     web/public/data/leaves/<series>.json  leaves with lines, words and polygons
     web/public/data/search.json           one search document per leaf
-    web/public/img/<series>/<leaf>.jpg    the image, upright
-    web/public/img/<series>/thumb/<leaf>.jpg
     web/public/htr/<series>/<leaf>.xml, .txt   the HTR as delivered
 
-The photographs are stored on their side with an EXIF orientation; the ALTO
-coordinates are for the upright page, so the images are turned upright here.
+The images come from the IIIF server at iiif.manuscripta.se (made with
+pipeline.iiif); the build needs no photographs then. With --images local the
+photographs (JPEG) are read too and written, upright, to
+
+    web/public/img/<series>/<leaf>.jpg
+    web/public/img/<series>/thumb/<leaf>.jpg
+
+for working before they are on the server. They are stored on their side with
+an EXIF orientation; the ALTO coordinates are for the upright page.
 """
 
 from __future__ import annotations
@@ -29,6 +34,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 from . import alto
+from .iiif import IIIF_BASE, IIIF_FOLDER
 from .parse import join_text, parse_name, read_fields, signum
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,7 +79,7 @@ def make_images(src: Path, series: str, stem: str, force: bool) -> tuple[int, in
     return upright
 
 
-def build_series(cfg: dict, force_images: bool) -> tuple[dict, list[dict], list[dict], list[dict]]:
+def build_series(cfg: dict, local_images: bool, force_images: bool) -> tuple[dict, list[dict], list[dict], list[dict]]:
     sid = cfg["id"]
     folder = SOURCE / sid
     classes = page_classes(folder)
@@ -84,17 +90,16 @@ def build_series(cfg: dict, force_images: bool) -> tuple[dict, list[dict], list[
             print(f"  skip {xml.name}: name not understood", file=sys.stderr)
             continue
         jpg = xml.with_suffix(".jpg")
-        if not jpg.exists():
+        if local_images and not jpg.exists():
             print(f"  skip {xml.name}: no image", file=sys.stderr)
             continue
         page = alto.read(xml)
-        size = make_images(jpg, sid, xml.stem, force_images)
         htr_dir = OUT / "htr" / sid
         htr_dir.mkdir(parents=True, exist_ok=True)
         for f in (xml, xml.with_suffix(".txt")):
             if f.exists():
                 shutil.copyfile(f, htr_dir / f.name)
-        if size != (page.width, page.height):
+        if local_images and (size := make_images(jpg, sid, xml.stem, force_images)) != (page.width, page.height):
             print(f"  warning {xml.stem}: image {size} but ALTO {page.width}x{page.height}", file=sys.stderr)
         texts = [l.text for l in page.lines]
         script = classes.get(xml.stem)
@@ -195,7 +200,9 @@ def build_series(cfg: dict, force_images: bool) -> tuple[dict, list[dict], list[
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--series", action="append", help="build only these series (id, e.g. fa)")
-    ap.add_argument("--force-images", action="store_true", help="remake images even if up to date")
+    ap.add_argument("--images", choices=["iiif", "local"], default="iiif",
+                    help="images from the IIIF server (default), or local JPEGs made from data/source")
+    ap.add_argument("--force-images", action="store_true", help="remake local images even if up to date")
     args = ap.parse_args(argv)
 
     all_configs = json.loads(CONFIG.read_text())
@@ -214,7 +221,7 @@ def main(argv: list[str] | None = None) -> None:
     (OUT / "data" / "leaves").mkdir(parents=True, exist_ok=True)
     for cfg in configs:
         print(f"{cfg['signum']} (data/source/{cfg['id']})")
-        series, volumes, leaves, docs = build_series(cfg, args.force_images)
+        series, volumes, leaves, docs = build_series(cfg, args.images == "local", args.force_images)
         (OUT / "data" / "leaves" / f"{cfg['id']}.json").write_text(
             json.dumps(leaves, ensure_ascii=False, separators=(",", ":"))
         )
@@ -227,6 +234,8 @@ def main(argv: list[str] | None = None) -> None:
     # in the order of data/series.json
     order = [c["id"] for c in all_configs if c["id"] in built]
     catalog_path.write_text(json.dumps({
+        # where the app gets the images: <iiif><series>/<leaf>.tif, or web/public/img
+        "images": {"iiif": f"{IIIF_BASE}{IIIF_FOLDER}/"} if args.images == "iiif" else {"local": True},
         "series": [built[i][0] for i in order],
         "volumes": [v for i in order for v in built[i][1]],
     }, ensure_ascii=False, indent=1))

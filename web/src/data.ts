@@ -46,7 +46,12 @@ export interface Leaf {
   lines: Line[];
 }
 
+/** Where the images are: an IIIF server (base of <series>/<leaf>.tif), or
+ * web/public/img, made by `pipeline.build --images local`. */
+export type Images = { iiif: string } | { local: true };
+
 export interface Catalog {
+  images?: Images;
   series: Series[];
   volumes: Volume[];
 }
@@ -69,7 +74,13 @@ async function getJSON<T>(path: string): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-export const loadCatalog = () => getJSON<Catalog>("data/catalog.json");
+let images: Images = { local: true };
+
+export async function loadCatalog(): Promise<Catalog> {
+  const c = await getJSON<Catalog>("data/catalog.json");
+  images = c.images ?? { local: true };
+  return c;
+}
 export const loadSearchDocs = () => getJSON<SearchDoc[]>("data/search.json");
 
 const seriesCache = new Map<string, Promise<Leaf[]>>();
@@ -94,6 +105,17 @@ export async function loadLeaf(id: string): Promise<{ leaf: Leaf; leaves: Leaf[]
   return leaf && leaves ? { leaf, leaves } : null;
 }
 
-export const imageUrl = (l: Leaf | { id: string; series: string }) => `${base}img/${l.series}/${l.id}.jpg`;
-export const thumbUrl = (l: { id: string; series: string }) => `${base}img/${l.series}/thumb/${l.id}.jpg`;
+type LeafRef = { id: string; series: string };
+
+/** The leaf's IIIF Image API service, or null when the images are local. */
+export const iiifService = (l: LeafRef) => ("iiif" in images ? `${images.iiif}${l.series}/${l.id}.tif` : null);
+/** The whole image, upright. */
+export const imageUrl = (l: LeafRef) => {
+  const svc = iiifService(l);
+  return svc ? `${svc}/full/max/0/default.jpg` : `${base}img/${l.series}/${l.id}.jpg`;
+};
+export const thumbUrl = (l: LeafRef) => {
+  const svc = iiifService(l);
+  return svc ? `${svc}/full/!300,600/0/default.jpg` : `${base}img/${l.series}/thumb/${l.id}.jpg`;
+};
 export const htrUrl = (l: Leaf, ext: "xml" | "txt") => `${base}htr/${l.series}/${l.id}.${ext}`;

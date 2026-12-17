@@ -1,6 +1,6 @@
 import OpenSeadragon from "openseadragon";
 import type { Leaf } from "./data";
-import { imageUrl } from "./data";
+import { iiifService, imageUrl } from "./data";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -25,6 +25,8 @@ export class LeafViewer {
       gestureSettingsMouse: { clickToZoom: false },
       visibilityRatio: 0.8,
       maxZoomPixelRatio: 2,
+      // IIIF tiles from another origin, readable by the WebGL drawer
+      crossOriginPolicy: "Anonymous",
     });
     this.osd.addHandler("open", () => this.drawOverlay());
   }
@@ -32,7 +34,9 @@ export class LeafViewer {
   /** hits: "line:word" indices of the words to mark. */
   show(leaf: Leaf, hits: Set<string>): void {
     this.pending = { leaf, hits };
-    this.osd.open({ tileSource: { type: "image", url: imageUrl(leaf) } } as unknown as OpenSeadragon.TileSourceSpecifier);
+    // deep zoom from the IIIF server, or the one local image
+    const svc = iiifService(leaf);
+    this.osd.open({ tileSource: svc ? `${svc}/info.json` : { type: "image", url: imageUrl(leaf) } } as OpenSeadragon.TileSourceSpecifier);
   }
 
   /** Emphasise one line (e.g. when hovering its text). */
