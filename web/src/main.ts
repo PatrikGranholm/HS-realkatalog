@@ -265,8 +265,7 @@ function renderHome(r: Route): void {
 }
 
 function seriesTile(s: Series): string {
-  return `<li><a href="${hashFor({ series: s.id })}" class="flex h-full gap-3.5 rounded-md border border-line bg-page px-3.5 py-3 text-body no-underline transition-colors hover:border-appbar-line hover:bg-hover hover:no-underline">
-    ${s.headers.length ? `<span class="w-16 flex-none self-start rounded-sm bg-paper p-1"><img class="h-auto w-full rounded-xs" src="${thumbUrl({ id: s.headers[0], series: s.id })}" alt="" loading="lazy" width="80" height="107" /></span>` : ""}
+  return `<li><a href="${hashFor({ series: s.id })}" class="flex h-full rounded-md border border-line bg-page px-3.5 py-3 text-body no-underline transition-colors hover:border-appbar-line hover:bg-hover hover:no-underline">
     <span class="flex min-w-0 flex-col gap-0.5">
       <span class="font-serif text-2xl leading-none font-medium text-brand">${esc(s.signum)} <span class="text-base text-subtle">${esc(s.range)}</span></span>
       ${s.title ? `<span class="mt-1 text-sm font-medium">${esc(s.title)}</span>` : ""}
