@@ -1,0 +1,186 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@plugin "@tailwindcss/forms" {
+  strategy: "class";
+}
+
+/* The look follows Libris (github.com/libris/lxlviewer, lxl-web/src/app.css):
+   a pale green bar, blue links, neutral greys, Inter, thin dividers.
+   Markup uses only the names below (bg-page, text-subtle, border-line …),
+   so dark mode is one block of values here. */
+:root {
+  /* light: the oklch values are Libris's primary (green), accent (blue),
+     neutral and warning scales */
+  --page: #fff;
+  --aside: oklch(0.994 0 0);
+  --paper: oklch(0.97 0 0); /* neutral-100: behind images */
+  --body: oklch(0.269 0 0); /* neutral-800 */
+  --subtle: oklch(0.439 0 0); /* neutral-600 */
+  --placeholder: oklch(0.556 0 0);
+  --line: oklch(0.922 0 0); /* neutral-200 */
+  --line-strong: oklch(0.87 0 0); /* neutral-300 */
+  --link: oklch(48% 0.139 250.8); /* accent-600 */
+  --accent: oklch(52.25% 0.152 251.05); /* accent-500: checks, focus */
+  --on-accent: #fff;
+  --chip: oklch(96.75% 0.017 242.42); /* accent-50 */
+  --chip-line: oklch(78.37% 0.119 243.24); /* accent-300 */
+  --chip-hover: oklch(93.47% 0.035 241.45); /* accent-100 */
+  --appbar: oklch(95.92% 0.029 121.98); /* primary-100 */
+  --appbar-line: oklch(72.74% 0.156 126.68); /* primary-500 */
+  --hover: oklch(95.92% 0.029 121.98); /* primary-100 */
+  --brand: oklch(54% 0.113 126.21); /* primary-800 */
+  --mark: oklch(91.99% 0.061 80.61); /* warning-200 */
+  --hit: oklch(81.33% 0.138 76.51 / 0.3); /* warning-500 */
+  --hit-line: oklch(61.67% 0.131 70.3); /* warning-700 */
+  --glow: oklch(52.25% 0.152 251.05 / 0.16);
+  --outline: oklch(52.25% 0.152 251.05 / 0.7); /* every HTR line, when shown */
+  --hw: oklch(50% 0.09 65); /* tag: handwritten */
+  --typed: oklch(48% 0.06 250); /* tag: typed */
+
+  /* height of the sticky header on large screens */
+  --bar: 76px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: oklch(0.16 0 0);
+    --aside: oklch(0.19 0 0);
+    --paper: oklch(0.23 0 0);
+    --body: oklch(0.922 0 0);
+    --subtle: oklch(0.708 0 0);
+    --placeholder: oklch(0.6 0 0);
+    --line: oklch(0.28 0 0);
+    --line-strong: oklch(0.371 0 0);
+    --link: oklch(78.37% 0.119 243.24);
+    --accent: oklch(67.77% 0.178 248.77);
+    --on-accent: oklch(0.16 0 0);
+    --chip: oklch(24% 0.05 244);
+    --chip-line: oklch(39.6% 0.113 250.2);
+    --chip-hover: oklch(30.64% 0.084 248.52);
+    --appbar: oklch(25% 0.035 125);
+    --appbar-line: oklch(54% 0.113 126.21);
+    --hover: oklch(28% 0.04 125);
+    --brand: oklch(85.59% 0.097 124.19);
+    --mark: oklch(45.81% 0.095 71.23);
+    --hit: oklch(81.33% 0.138 76.51 / 0.25);
+    --hit-line: oklch(84.82% 0.114 78.04);
+    --glow: oklch(67.77% 0.178 248.77 / 0.22);
+    --outline: oklch(67.77% 0.178 248.77 / 0.8);
+    --hw: oklch(80% 0.09 70);
+    --typed: oklch(78% 0.06 245);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-aside: var(--aside);
+  --color-paper: var(--paper);
+  --color-body: var(--body);
+  --color-subtle: var(--subtle);
+  --color-placeholder: var(--placeholder);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-link: var(--link);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-chip: var(--chip);
+  --color-chip-line: var(--chip-line);
+  --color-chip-hover: var(--chip-hover);
+  --color-appbar: var(--appbar);
+  --color-appbar-line: var(--appbar-line);
+  --color-hover: var(--hover);
+  --color-brand: var(--brand);
+  --color-mark: var(--mark);
+  --color-hit: var(--hit);
+  --color-hit-line: var(--hit-line);
+  --color-glow: var(--glow);
+  --color-hw: var(--hw);
+  --color-typed: var(--typed);
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  /* Libris's small sizes */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.8125rem;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background: var(--color-page);
+    color: var(--color-body);
+  }
+
+  a {
+    color: var(--color-link);
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  ::placeholder {
+    color: var(--color-placeholder);
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* wraps query matches; made by highlight() in main.ts */
+  mark {
+    background: var(--color-mark);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+}
+
+/* The HTR overlay on the leaf image (viewer.ts): lines as polygons, the
+   words that match as boxes. SVG, so plain CSS rather than utilities. */
+.htr-overlay {
+  pointer-events: none;
+  overflow: visible;
+}
+
+.htr-overlay .line {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 4px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: all;
+  cursor: pointer;
+  transition: fill 0.15s;
+}
+
+.htr-overlay.outlined .line {
+  stroke: var(--outline);
+  stroke-width: 1.5px;
+}
+
+.htr-overlay .line:hover,
+.htr-overlay .line.focus {
+  fill: var(--glow);
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+
+.htr-overlay .hit {
+  fill: var(--hit);
+  stroke: var(--hit-line);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}

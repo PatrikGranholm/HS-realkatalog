@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Handskriftssamlingens realkatalog</title>
+    <meta name="description" content="Sök i realkatalogen över Kungliga bibliotekets handskriftssamling – en lösbladskatalog ordnad efter signum, med automatisk transkription (HTR) av bladen." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 3h13l5 5v21H8z' fill='%23f3eee2' stroke='%23333' stroke-width='2'/%3E%3Cpath d='M12 12h10M12 16h10M12 20h7' stroke='%23333' stroke-width='2'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <!-- Sticky on large screens: the green bar with the search field, as in
+         HS-nominalkatalog; --bar in style.css is its height. -->
+    <header class="z-20 lg:sticky lg:top-0">
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-3 bg-appbar px-4 py-3 lg:h-19 lg:flex-nowrap lg:px-6 lg:py-0">
+        <a class="flex shrink-0 items-center gap-3 text-body no-underline hover:no-underline" href="#">
+          <svg class="size-8 shrink-0 text-brand" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M8 3h13l5 5v21H8z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M12 13h10M12 17h10M12 21h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span class="flex flex-col">
+            <span class="font-serif text-lg leading-tight font-medium">Handskriftssamlingens realkatalog</span>
+            <span class="text-2xs text-subtle">Kungliga biblioteket · lösbladskatalog</span>
+          </span>
+        </a>
+        <form id="search-form" role="search" class="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-x-5 gap-y-2 lg:max-w-4xl lg:basis-auto lg:flex-nowrap">
+          <label class="sr-only" for="q">Sök i katalogbladen</label>
+          <div class="flex min-w-0 flex-1 basis-full overflow-hidden rounded-md border border-appbar-line bg-page focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent sm:basis-auto">
+            <input id="q" name="q" type="search" autocomplete="off" spellcheck="false"
+                   class="form-input min-w-0 flex-1 border-0 bg-transparent px-3.5 py-2.5 text-body focus:ring-0"
+                   placeholder="Sök titel, namn, ord (t.ex. Runica, Bureus, Adulruna)" />
+            <button type="submit" aria-label="Sök" class="flex w-12 items-center justify-center border-l border-line text-subtle hover:bg-hover">
+              <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" />
+              </svg>
+            </button>
+          </div>
+          <!-- a switch for the search's spelling: on finds near spellings too -->
+          <button type="button" id="fuzzy" role="switch" aria-checked="true"
+                  title="Hitta även stavningar som skiljer sig en eller två bokstäver – HTR-texten har många fel"
+                  class="group/fuzzy flex shrink-0 items-center gap-2 rounded text-xs font-medium text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <span aria-hidden="true"
+                  class="relative h-4.5 w-8 rounded-full border border-subtle transition-colors
+                         after:absolute after:top-0.5 after:left-0.5 after:size-3 after:rounded-full after:bg-subtle after:transition-transform
+                         group-aria-checked/fuzzy:border-accent group-aria-checked/fuzzy:bg-accent group-aria-checked/fuzzy:after:translate-x-3.5 group-aria-checked/fuzzy:after:bg-on-accent"></span>
+            Liknande stavningar
+          </button>
+        </form>
+      </div>
+    </header>
+    <!-- data-leaf is set while a leaf is open: the list narrows to a side pane.
+         On large screens a folded filter panel hides its whole column; the
+         button over the results brings it back. -->
+    <main id="main"
+          class="group/layout grid grid-cols-1
+                 lg:grid-cols-[300px_minmax(0,1fr)]
+                 lg:has-[details[data-id=panel]:not([open])]:grid-cols-[minmax(0,1fr)]
+                 lg:data-leaf:grid-cols-[300px_minmax(320px,440px)_minmax(0,1fr)]
+                 lg:data-leaf:has-[details[data-id=panel]:not([open])]:grid-cols-[minmax(320px,440px)_minmax(0,1fr)]">
+      <aside id="facets" aria-label="Filter"
+             class="min-w-0 border-b border-line bg-aside lg:sticky lg:top-(--bar) lg:h-[calc(100dvh-var(--bar))] lg:overflow-y-auto lg:border-r lg:border-b-0
+                    lg:has-[details[data-id=panel]:not([open])]:hidden max-lg:group-data-leaf/layout:hidden"></aside>
+      <section id="results" aria-live="polite"
+               class="min-w-0 pb-10
+                      group-data-leaf/layout:sticky group-data-leaf/layout:top-(--bar) group-data-leaf/layout:h-[calc(100dvh-var(--bar))]
+                      group-data-leaf/layout:overflow-y-auto group-data-leaf/layout:border-r group-data-leaf/layout:border-line
+                      max-lg:group-data-leaf/layout:hidden"></section>
+      <section id="leaf-view" hidden class="@container/leaf min-w-0 px-4 py-4 pb-12 lg:px-8 lg:py-6"></section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
