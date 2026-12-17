@@ -104,12 +104,13 @@ def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta:
             print(f"  warning {xml.stem}: image {size} but ALTO {page.width}x{page.height}", file=sys.stderr)
         texts = [l.text for l in page.lines]
         script = classes.get(xml.stem)
-        fields = read_fields(texts, name.num, None if script is None else script == "typed", name.num2)
+        fields = read_fields(texts, name.num, None if script is None else script == "typed", name.num2, name.suffix)
         leaves.append({
             "id": xml.stem,
             "series": sid,
             "volume": name.volume_id,
             "leaf": name.leaf,
+            "label": name.label or None,  # "Berch": another catalogue's leaf kept with the volume's
             "signum": signum(cfg["signum"], name.num, name.suffix, name.num2, name.suffix2),
             "script": script,
             "width": page.width,
@@ -145,8 +146,12 @@ def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta:
             "title": None, "author": None, "leaves": [],
         })
         v["leaves"].append(leaf["id"])
-        v["title"] = v["title"] or leaf["title"]
-        v["author"] = v["author"] or leaf["author"]
+    # title and author from the volume's own leaves, else from a leaf kept with them (Berch)
+    for v in volumes.values():
+        own = [l for l in leaves if l["volume"] == v["id"]]
+        for l in sorted(own, key=lambda l: l["label"] is not None):
+            v["title"] = v["title"] or l["title"]
+            v["author"] = v["author"] or l["author"]
     # the volume's descriptions in manuscripta.se, by shelfmark (see pipeline/manuscripta.py)
     for v in volumes.values():
         n = parse_name(v["leaves"][0])

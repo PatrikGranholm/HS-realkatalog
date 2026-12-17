@@ -36,6 +36,7 @@ export interface Leaf {
   leaf: number;
   pos: number; // 1-based place among the volume's (or the series' heading) leaves
   leafCount: number;
+  label?: string | null; // "Berch", "Accessionsliggare": another kind of leaf kept with the volume's
   signum: string;
   script: Script | null;
   width: number;

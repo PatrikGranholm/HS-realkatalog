@@ -3,7 +3,9 @@
 A leaf is one photographed sheet of the loose-leaf catalogue. Its file name
 says where it belongs: ``fa-003_002`` is the second leaf about volume
 Fa 3, ``fe-012-013_001`` a leaf about Fe 12–13 together, and ``fa`` or
-``fd_002`` a leaf that heads the series. The shelfmark written at the top of
+``fd_002`` a leaf that heads the series. A word after the leaf number says
+what else the leaf is: ``a-014_002_Berch`` is a leaf of Berch's older catalogue
+kept with A 14's. The shelfmark written at the top of
 the leaf ("F. a. 3.") is taken from the file name, since the HTR often
 misreads it ("T. a. 1.", "P. 8. 4.", "§. ex. 3.").
 """
@@ -16,7 +18,7 @@ from dataclasses import dataclass
 NAME_RE = re.compile(
     r"^(?P<series>[a-zåäö]+)"
     r"(?:-(?P<num>\d{1,4})(?P<suffix>[a-z]?)(?:-(?P<num2>\d{1,4})(?P<suffix2>[a-z]?))?)?"
-    r"(?:_(?P<leaf>\d{1,3}))?$"
+    r"(?:_(?P<leaf>\d{1,3})(?:_(?P<label>[A-Za-zÅÄÖåäö]+))?)?$"
 )
 
 
@@ -29,6 +31,7 @@ class LeafName:
     leaf: int  # 1-based leaf number within the volume (or the series' heading)
     num2: int | None = None  # last volume of a range: 13 in Fe 12–13
     suffix2: str = ""
+    label: str = ""  # "Berch": the leaf is not one of the realkatalog's own
 
     @property
     def volume_id(self) -> str | None:
@@ -51,6 +54,7 @@ def parse_name(stem: str) -> LeafName | None:
         leaf=int(m["leaf"] or 1),
         num2=int(num2) if num2 else None,
         suffix2=m["suffix2"] or "",
+        label=m["label"] or "",
     )
 
 
@@ -67,8 +71,9 @@ def signum(series_signum: str, num: int | None, suffix: str = "", num2: int | No
 _TOKEN = r"(?:[^\s\d]{1,2}|\d(?=\.))\.?"
 # An older number may stand before the present one ("F. e. 6. 18.", "T. ex. 18. 21"),
 # and a range may follow it ("F. 8. 17. 19, 20.").
+# "Cap. Holm. A 14.": the older form of KB's shelfmarks
 HEADING_RE = re.compile(
-    rf"^\s*(?:{_TOKEN}\s*){{1,2}}(?:\d{{1,4}}[a-z]?[.,:]?\s+)?(?P<num>\d{{1,4}})(?P<suffix>[a-z]?)\b"
+    rf"^\s*(?:Cap\.?\s*Holm\.?\s*)?(?:{_TOKEN}\s*){{1,2}}(?:\d{{1,4}}[a-z]?[.,:]?\s+)?(?P<num>\d{{1,4}})(?P<suffix>[a-z]?)\b"
     r"(?:\s*[-–,]\s*\d{1,4}[a-z]?\b)?[.:,]?\s*"
 )
 PAGE_NO_RE = re.compile(r"^\s*\d{1,4}\.?\s*$")
@@ -92,7 +97,18 @@ def _clean(s: str) -> str:
     return BREAK_RE.sub("", s.rstrip()).strip()
 
 
-def read_fields(lines: list[str], num: int | None, typed: bool | None = None, num2: int | None = None) -> Fields:
+# a line before the title that is not one: mostly figures ("1714 1656 Ups.", an
+# accession number), or too short ("a.", "neg.")
+NOT_TITLE_RE = re.compile(r"^\W*\w{0,4}\W*$")
+
+
+def _not_title(s: str) -> bool:
+    chars = re.sub(r"\s", "", s)
+    return bool(NOT_TITLE_RE.match(s)) or sum(c.isdigit() for c in chars) >= 0.25 * len(chars)
+
+
+def read_fields(lines: list[str], num: int | None, typed: bool | None = None, num2: int | None = None,
+                suffix: str = "") -> Fields:
     """Find the shelfmark line and the title (and author on typed leaves).
 
     Only a heading whose number is the volume's counts, so a stray number on
@@ -104,12 +120,14 @@ def read_fields(lines: list[str], num: int | None, typed: bool | None = None, nu
     """
     heading = None
     rest: list[str] = []
-    # the heading may stand under a page number or a stray word or two
-    for i, text in enumerate(lines[:4]):
+    # the heading may stand under a page number, stray words or accession notes
+    for i, text in enumerate(lines[:8]):
         m = HEADING_RE.match(text)
         if num is not None and m and int(m["num"]) == num:
             heading = i
             remainder = text[m.end():].strip()
+            if suffix and not m["suffix"]:  # the volume's letter apart: "A 14 a."
+                remainder = re.sub(rf"^{suffix}\b[.:,]?\s*", "", remainder)
             if num2 is not None:  # the end of a range: "T. h. 1.10." is Fh 1–10
                 remainder = re.sub(rf"^[-–,.]?\s*{num2}[a-z]?\b[.:,]?\s*", "", remainder)
             rest = ([remainder] if remainder else []) + lines[i + 1:]
@@ -117,6 +135,9 @@ def read_fields(lines: list[str], num: int | None, typed: bool | None = None, nu
     if heading is None:
         rest = [l for l in lines if not PAGE_NO_RE.match(l)]
     rest = [l.strip() for l in rest if _clean(l)]
+    if heading is not None:
+        while len(rest) > 1 and _not_title(_clean(rest[0])):
+            rest.pop(0)
 
     author = None
     if rest and typed is not False and len(rest[0]) <= 50 and AUTHOR_RE.match(_clean(rest[0]).rstrip(".")):

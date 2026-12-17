@@ -236,7 +236,8 @@ function renderFacets(r: Route): void {
     `Filter${n ? ` <span class="${BADGE}">${n}</span>` : ""}`,
     clear +
       details("serie", "Serie", seriesRows ? `<ul class="px-2 pb-1">${seriesRows}</ul>` : `<p class="m-0 px-4 py-2 text-xs text-subtle">Inga serier</p>`) +
-      details("skrift", "Skrift", `<ul class="px-2 pb-1">${scriptRows}</ul>`),
+      // no section when no leaf of the chosen series has a script
+      (scriptRows ? details("skrift", "Skrift", `<ul class="px-2 pb-1">${scriptRows}</ul>`) : ""),
     true,
   );
 }
@@ -274,6 +275,9 @@ function seriesTile(s: Series): string {
     </span>
   </a></li>`;
 }
+
+/** " · Berch": a leaf of another kind kept with the volume's, after where it is. */
+const labelText = (leaf: Leaf) => (leaf.label ? ` · ${esc(leaf.label)}` : "");
 
 const scriptTag = (s: Script | null) =>
   s ? `<span class="inline-block rounded-full border border-current px-1.5 text-2xs leading-4 ${s === "hw" ? "text-hw" : "text-typed"}">${SCRIPTS[s]}</span>` : "";
@@ -319,7 +323,7 @@ function leafItem(leaf: Leaf, hit: Hit, r: Route): string {
   const v = volumeById(leaf.volume);
   const s = seriesById(leaf.series);
   const n = leaf.leafCount > 1 ? ` · blad ${leaf.pos} av ${leaf.leafCount}` : "";
-  const where = v ? `${esc(v.signum)}${n}` : `${esc(leaf.signum)} ${esc(s?.range ?? "")} · titelblad${n}`;
+  const where = (v ? `${esc(v.signum)}${n}` : `${esc(leaf.signum)} ${esc(s?.range ?? "")} · titelblad${n}`) + labelText(leaf);
   const snip = r.q.trim() ? snippet(leaf, match) : "";
   const title = leaf.title ?? (v ? v.signum : s?.title) ?? leaf.signum;
   return `<li><a class="${ROW}" href="${hashFor({ ...r, leaf: leaf.id })}" data-leaves="${leaf.id}"${current(r.leaf === leaf.id)}>
@@ -460,14 +464,16 @@ async function renderLeaf(r: Route): Promise<void> {
           .map((id, j) => {
             const shared = volume?.shared?.includes(id);
             const sharedWith = shared ? volumeById(leaves.find((l) => l.id === id)?.volume ?? null) : undefined;
+            const tabLabel = leaves.find((l) => l.id === id)?.label;
             return `<a class="inline-flex h-8 items-center gap-1 border border-line-strong bg-page px-3 text-xs font-medium text-subtle no-underline first:rounded-l last:rounded-r not-first:border-l-0 hover:bg-hover hover:no-underline aria-[current=page]:bg-chip aria-[current=page]:text-body"
               href="${hashFor({ ...r, leaf: id, volume: shared ? volume!.id : null })}"${id === leaf.id ? ` aria-current="page"` : ""}${
-              sharedWith ? ` title="Bladet gäller ${esc(sharedWith.signum)}"` : ""}>Blad ${j + 1}${sharedWith ? ` <small class="font-normal">(${esc(sharedWith.signum)})</small>` : ""}</a>`;
+              sharedWith ? ` title="Bladet gäller ${esc(sharedWith.signum)}"` : ""}>Blad ${j + 1}${sharedWith ? ` <small class="font-normal">(${esc(sharedWith.signum)})</small>` : ""}${
+              tabLabel ? ` <small class="font-normal">(${esc(tabLabel)})</small>` : ""}</a>`;
           })
           .join("")}</nav>`
       : "";
   const n = group.length > 1 ? ` · blad ${group.indexOf(leaf.id) + 1} av ${group.length}` : "";
-  const where = volume ? `${esc(volume.signum)}${n}` : `${esc(leaf.signum)} ${esc(series?.range ?? "")} · seriens titelblad${n}`;
+  const where = (volume ? `${esc(volume.signum)}${n}` : `${esc(leaf.signum)} ${esc(series?.range ?? "")} · seriens titelblad${n}`) + labelText(leaf);
   const heading = leaf.title && volume ? highlight(leaf.title, match) : volume ? esc(volume.signum) : esc(series?.title ?? `${leaf.signum} ${series?.range ?? ""}`);
 
   // the volume's descriptions in manuscripta.se, as HS-nominalkatalog links a card's shelfmarks

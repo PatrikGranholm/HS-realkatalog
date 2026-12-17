@@ -18,6 +18,9 @@ def test_parse_name():
     assert parse_name("fm-058-059").leaf == 1
     assert parse_name("fe-023-023a_001").volume_id == "fe-023-023a"
     assert parse_name("IMG_0407") is None
+    b = parse_name("a-014_002_Berch")
+    assert (b.series, b.num, b.leaf, b.label, b.volume_id) == ("a", 14, 2, "Berch", "a-014")
+    assert parse_name("a-014_002").label == ""
 
 
 def test_signum():
