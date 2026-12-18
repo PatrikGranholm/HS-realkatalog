@@ -457,7 +457,84 @@ const VOL_TOOLS = "mt-1 mr-3 mb-1.5 ml-10 flex flex-wrap items-center gap-2";
 const FACET_FILTER = "form-input h-8 min-w-0 flex-[1_1_8em] rounded border-line-strong bg-page px-2 text-xs text-body focus:border-accent focus:ring-accent";
 const CHEVRON_SIDE = `<svg class="size-3.5 shrink-0 transition-transform [[open]>summary>&]:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>`;
 
+// The order of each section's rows, chosen with its sort button as in
+// HS-nominalkatalog (and Libris). Each starts in the order it always had; the
+// Signum tree keeps its own, and the short Länkar and Skrift need none.
+type FacetOrder = "most" | "least" | "az" | "za";
+const FACET_ORDERS: [FacetOrder, string][] = [["most", "Flest träffar"], ["least", "Minst träffar"], ["az", "A–Ö"], ["za", "Ö–A"]];
+const FACET_ORDER_DEFAULTS: Record<string, FacetOrder> = { person: "most", ort: "most", tid: "az" };
+const facetOrder: Record<string, FacetOrder> = { ...FACET_ORDER_DEFAULTS };
+try {
+  const saved = JSON.parse(localStorage.getItem("facets-sort") ?? "{}") as Record<string, string>;
+  for (const [id, o] of Object.entries(saved))
+    if (id in FACET_ORDER_DEFAULTS && FACET_ORDERS.some(([x]) => x === o)) facetOrder[id] = o as FacetOrder;
+} catch {
+  /* storage unavailable or spoiled: defaults */
+}
+let redrawFacets = () => {};
+
+const sortMenus = () => facetsEl.querySelectorAll<HTMLElement>("[data-sort-menu]:not([hidden])");
+function closeSortMenus(): void {
+  for (const m of sortMenus()) {
+    m.hidden = true;
+    m.previousElementSibling?.setAttribute("aria-expanded", "false");
+  }
+}
+// the sort button and its menu sit in a section's summary: keep clicks on
+// them from folding the section
+facetsEl.addEventListener("click", (e) => {
+  const t = e.target as HTMLElement;
+  if (!t.closest("[data-sort-wrap]")) return;
+  e.preventDefault();
+  const toggle = t.closest<HTMLElement>("[data-sort-toggle]");
+  if (toggle) {
+    const menu = toggle.nextElementSibling as HTMLElement;
+    const opening = menu.hidden;
+    closeSortMenus();
+    if (opening) {
+      menu.hidden = false;
+      toggle.setAttribute("aria-expanded", "true");
+      menu.querySelector<HTMLElement>("[aria-checked=true]")?.focus();
+    }
+    return;
+  }
+  const item = t.closest<HTMLElement>("[data-facet-order]");
+  if (!item) return;
+  const [id, order] = item.dataset.facetOrder!.split(":") as [string, FacetOrder];
+  facetOrder[id] = order;
+  try {
+    localStorage.setItem("facets-sort", JSON.stringify(facetOrder));
+  } catch {
+    /* ignore */
+  }
+  redrawFacets();
+  facetsEl.querySelector<HTMLElement>(`[data-sort-toggle="${id}"]`)?.focus();
+});
+// the menu's keys: arrows move, Esc closes back to the button, Tab leaves
+facetsEl.addEventListener("keydown", (e) => {
+  const menu = (e.target as HTMLElement).closest<HTMLElement>("[data-sort-menu]");
+  if (!menu) return;
+  const items = [...menu.querySelectorAll<HTMLElement>("[data-facet-order]")];
+  const i = items.indexOf(e.target as HTMLElement);
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+  } else if (e.key === "Home" || e.key === "End") {
+    e.preventDefault();
+    items[e.key === "Home" ? 0 : items.length - 1].focus();
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    e.stopPropagation(); // not the leaf's "close"
+    closeSortMenus();
+    (menu.previousElementSibling as HTMLElement).focus();
+  } else if (e.key === "Tab") closeSortMenus();
+});
+document.addEventListener("click", (e) => {
+  if (!(e.target as HTMLElement).closest("[data-sort-wrap]")) closeSortMenus();
+});
+
 function renderFacets(r: Route): void {
+  redrawFacets = () => renderFacets(r);
   // the whole panel, one facet in it, or a folded list under a row
   const look = {
     panel: [
@@ -473,14 +550,34 @@ function renderFacets(r: Route): void {
     facet: [
       "border-b border-line py-1 last:border-b-0",
       "flex min-h-10 cursor-pointer items-center gap-1 px-4 py-1.5 text-sm font-medium",
-      (t: string) => `<span class="flex-1">${t}</span>${CHEVRON}`,
+      (t: string, id: string) => `<span class="flex-1">${t}</span>${id in FACET_ORDER_DEFAULTS ? sortControl(id, t) : ""}${CHEVRON}`,
     ],
     sub: ["", "ml-8 flex cursor-pointer items-center gap-1 py-0.5 text-2xs text-subtle hover:text-body", (t: string) => `${CHEVRON_SIDE}${t}`],
   } as const;
   const details = (id: string, summary: string, body: string, kind: keyof typeof look, lazy = false) =>
-    `<details class="${look[kind][0]}" data-id="${id}"${openFacets.has(id) ? " open" : ""}${lazy ? ` data-lazy="1"` : ""}><summary class="${look[kind][1]}">${look[kind][2](summary)}</summary>${body}</details>`;
+    `<details class="${look[kind][0]}" data-id="${id}"${openFacets.has(id) ? " open" : ""}${lazy ? ` data-lazy="1"` : ""}><summary class="${look[kind][1]}">${look[kind][2](summary, id)}</summary>${body}</details>`;
   const row = (href: string, on: boolean, label: string, n: number | undefined, sub = "") =>
     `<li><a class="group/row flex items-start gap-2.5 rounded px-2 py-1 text-sm text-body no-underline transition-colors hover:bg-hover hover:no-underline" href="${href}" aria-pressed="${on}"><span class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border border-line-strong bg-page text-transparent group-aria-pressed/row:border-accent group-aria-pressed/row:bg-accent group-aria-pressed/row:text-on-accent" aria-hidden="true"><svg class="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.5 2.5 2.5 4.5-6"/></svg></span><span class="min-w-0 group-aria-pressed/row:font-medium">${label}${n !== undefined ? `<span class="ml-1.5 text-2xs text-subtle tabular-nums">${n.toLocaleString("sv")}</span>` : ""}${sub ? `<span class="block text-2xs text-subtle">${sub}</span>` : ""}</span></a></li>`;
+  // a section's sort button and its menu of orders
+  const sortControl = (id: string, name: string) => `<span class="relative flex" data-sort-wrap>
+      <button type="button" data-sort-toggle="${id}" aria-haspopup="menu" aria-expanded="false" aria-label="Sortera ${name}" title="Sortera"
+        class="flex size-7 items-center justify-center rounded text-subtle transition-colors hover:bg-hover hover:text-body aria-expanded:bg-hover aria-expanded:text-body">
+        <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5v11M1.5 11 4 13.5 6.5 11M8.5 3.5h6M8.5 7h4.5M8.5 10.5h3"/></svg>
+      </button>
+      <span role="menu" hidden data-sort-menu aria-label="Sortera ${name}"
+        class="absolute top-full right-0 z-20 mt-1 flex w-36 flex-col rounded-md border border-line bg-page py-1 font-normal shadow-lg">
+        ${FACET_ORDERS.map(([o, label]) => `<button type="button" role="menuitemradio" data-facet-order="${id}:${o}" aria-checked="${facetOrder[id] === o}" tabindex="-1"
+          class="mx-1 rounded px-2.5 py-1.5 text-left text-sm text-body hover:bg-hover focus-visible:bg-hover focus-visible:outline-none aria-checked:bg-chip aria-checked:font-medium">${label}</button>`).join("")}
+      </span>
+    </span>`;
+  // rows in the section's chosen order; ties, and A–Ö, by the shown name
+  const sorted = (id: string, entries: [string, number][]) => {
+    const az = (a: [string, number], b: [string, number]) => a[0].localeCompare(b[0], "sv", { numeric: true, sensitivity: "base" });
+    const o = facetOrder[id];
+    return [...entries].sort(
+      o === "most" ? (a, b) => b[1] - a[1] || az(a, b) : o === "least" ? (a, b) => a[1] - b[1] || az(a, b) : o === "az" ? az : (a, b) => az(b, a),
+    );
+  };
   const counts = facetCounts(r);
   const to = (patch: Partial<Route>) => hashFor({ ...r, leaf: null, page: 1, ...patch });
   const chosen = (v: string) => r.signum.includes(v);
@@ -553,9 +650,7 @@ function renderFacets(r: Route): void {
   const searchable = (key: "person" | "place", id: string, label: string, placeholder: string, none: string, more: string) => {
     const m = counts[key];
     if (!m) return "";
-    const entries = [...m]
-      .concat(r[key].filter((v) => !m.has(v)).map((v): [string, number] => [v, 0]))
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "sv"));
+    const entries = sorted(id, [...m].concat(r[key].filter((v) => !m.has(v)).map((v): [string, number] => [v, 0])));
     if (!entries.length) return "";
     const toggle = (v: string) => to({ [key]: r[key].includes(v) ? r[key].filter((x) => x !== v) : [...r[key], v] });
     const list = (rows: [string, number][]) =>
@@ -594,9 +689,8 @@ function renderFacets(r: Route): void {
       ${yearInput("from", r.from, "från")}<span class="text-subtle" aria-hidden="true">–</span>${yearInput("to", r.to, "till")}
     </div>`;
   const centuryRows = counts.century
-    ? [...new Set([...counts.century.keys(), ...r.century])]
-        .sort((a, b) => Number(a) - Number(b))
-        .map((c) => row(to({ century: r.century.includes(c) ? r.century.filter((x) => x !== c) : [...r.century, c] }), r.century.includes(c), `${c}-talet`, counts.century!.get(c) ?? 0))
+    ? sorted("tid", [...new Set([...counts.century.keys(), ...r.century])].map((c): [string, number] => [c, counts.century!.get(c) ?? 0]))
+        .map(([c]) => row(to({ century: r.century.includes(c) ? r.century.filter((x) => x !== c) : [...r.century, c] }), r.century.includes(c), `${c}-talet`, counts.century!.get(c) ?? 0))
         .join("")
     : "";
   if (r.century.length || r.from || r.to) openFacets.add("tid"); // so the choice shows

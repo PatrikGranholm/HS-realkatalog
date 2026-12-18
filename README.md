@@ -170,6 +170,8 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   on the leaves, the 15 most frequent and a search box for the rest; *Tid*, a range of years
   and the centuries the material is from; *Länkar*, as in HS-nominalkatalog, leaves whose
   volume is described in manuscripta.se or not; and *Skrift*, handwritten or typed leaves.
+  Person, Ort and Tid each have a sort button, as in HS-nominalkatalog: *Flest träffar*,
+  *Minst träffar*, *A–Ö* or *Ö–A*, kept in the browser.
   The column can be folded away on large screens.
 - **Sort** the hits, with a menu beside their number as Libris's `sort-select`: *Relevans*
   (for a search), *Signum* (the catalogue's order, the default otherwise), *A–Ö* and *Ö–A* by
