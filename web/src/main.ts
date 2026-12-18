@@ -208,10 +208,12 @@ function sortHits(hits: Hit[], r: Route): Hit[] {
     const [x, y] = [key(a), key(b)];
     return x === undefined || y === undefined ? Number(x === undefined) - Number(y === undefined) || pos(a) - pos(b) : (x - y) * dir || pos(a) - pos(b);
   };
-  // by title; leaves without one last
+  // by title; after them titles starting with a digit, mostly the volume's
+  // description read as a title ("1 portfölj, in 4:0."), and last leaves without one
+  const group = (t: string) => (!t ? 2 : /^\p{N}/u.test(t) ? 1 : 0);
   const byTitle = (dir: 1 | -1) => (a: Hit, b: Hit) => {
     const [x, y] = [titleKey(a.id), titleKey(b.id)];
-    return Number(!x) - Number(!y) || x.localeCompare(y, "sv") * dir || pos(a) - pos(b);
+    return group(x) - group(y) || x.localeCompare(y, "sv") * dir || pos(a) - pos(b);
   };
   const cmp: Record<Exclude<Sort, "relevans">, (a: Hit, b: Hit) => number> = {
     signum: (a, b) => pos(a) - pos(b),

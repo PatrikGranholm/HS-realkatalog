@@ -163,8 +163,9 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   The column can be folded away on large screens.
 - **Sort** the hits, with a menu beside their number as Libris's `sort-select`: *Relevans*
   (for a search), *Signum* (the catalogue's order, the default otherwise), *A–Ö* and *Ö–A* by
-  title, and *Nyast* or *Äldst* by the years found on the leaf. Leaves without a title or a year
-  come last.
+  title, and *Nyast* or *Äldst* by the years found on the leaf. Titles starting with a digit,
+  mostly the volume's description read as a title, come after the others; leaves without a
+  title or a year come last.
 - **Browse** by series (a series chosen alone under Signum) and then by volume. A volume with several leaves has tabs for its
   leaves, and ← → step through the leaves of the series.
 - **Leaf view** opens as a third column beside the list. Hovering a transcription line
