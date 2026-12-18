@@ -155,6 +155,12 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
 
 - **Search** covers shelfmark, author, title and full text. Matches with the exact spelling
   come first, then near spellings (unless the *Liknande stavningar* switch is off).
+  As in HS-nominalkatalog (after Libris), the chosen filters show in the field as pills, each
+  with a remove button, and clicking in the field opens a panel: a row that searches the text,
+  persons, places, shelfmarks and centuries matching it, and the kinds of filter to add
+  (`person:`, `ort:`, `signum:`, `år:`, `sekel:`, `länk:`, `skrift:` typed start one too).
+  ↑ ↓ and Enter choose, Esc closes, Backspace in an empty field removes the last pill
+  (`web/src/qualifiers.ts`).
 - **Filter** in the left column, each value with the number of leaves it gives:
   *Signum*, as in HS-nominalkatalog, the letter (F), its series (Fa, Fb …) and their
   volumes (Fa 3), any of them together; *Person* and *Ort*, the persons and places named

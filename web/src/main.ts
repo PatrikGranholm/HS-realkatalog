@@ -5,6 +5,7 @@ import {
   htrUrl, imageUrl, loadCatalog, loadLeaf, loadLeaves, loadSearchDocs, seriesOf, thumbUrl,
 } from "./data";
 import { type Hit, buildIndex, fold, matcher, queryTerms, search } from "./search";
+import { type Counts, type Suggestion, type Without, initPanel, pillsFor, renderPills, suggest } from "./qualifiers";
 import { LeafViewer } from "./viewer";
 
 const SITE = "Handskriftssamlingens realkatalog";
@@ -15,6 +16,7 @@ const facetsEl = $<HTMLElement>("#facets");
 const leafEl = $<HTMLElement>("#leaf-view");
 const mainEl = $<HTMLElement>("#main");
 const qInput = $<HTMLInputElement>("#q");
+const pillsEl = $<HTMLElement>("#pills");
 const fuzzySwitch = $<HTMLButtonElement>("#fuzzy");
 
 let catalog: Catalog = { series: [], volumes: [] };
@@ -949,10 +951,78 @@ async function route(): Promise<void> {
   const r = parseHash();
   if (document.activeElement !== qInput) qInput.value = r.q;
   fuzzySwitch.setAttribute("aria-checked", String(!r.exact));
+  showPills(r);
   const leafTitle = r.leaf ? (catalog.volumes.find((x) => x.leaves.includes(r.leaf!))?.signum ?? r.leaf) : null;
   document.title = leafTitle ? `${leafTitle} – ${SITE}` : r.q ? `”${r.q}” – ${SITE}` : SITE;
   await Promise.all([renderList(r), renderLeaf(r)]);
 }
+
+// ---------- pills and suggestions in the search field, as in HS-nominalkatalog ----------
+
+/** The route without a pill's filter: from the first page, with no leaf open. */
+const pillHref = (r: Route) => (w: Without) => hashFor({ ...r, ...(w as Partial<Route>), leaf: null, page: 1 });
+const LABELS = { signum: signumLabel, link: LINK_VALUES, script: SCRIPTS };
+const PLACEHOLDER = qInput.placeholder;
+
+function showPills(r: Route): void {
+  const pills = pillsFor(r, LABELS);
+  pillsEl.innerHTML = renderPills(pills, pillHref(r));
+  // with filters in the field, the examples would only crowd it
+  qInput.placeholder = pills.length ? "Lägg till sökord…" : PLACEHOLDER;
+}
+
+/** Leaves per value of each filter over the whole catalogue, for the suggestions. */
+let catalogue: Counts | null = null;
+function countCatalogue(): Counts {
+  const c: Counts = { signum: new Map(), person: new Map(), place: new Map(), century: new Map(), link: new Map(), script: new Map() };
+  const add = (m: Map<string, number>, vs: (string | undefined)[]) => {
+    for (const v of vs) if (v) m.set(v, (m.get(v) ?? 0) + 1);
+  };
+  for (const d of docs) {
+    add(c.signum, leafSignum.get(d.id) ?? []);
+    add(c.person, leafPersons.get(d.id) ?? []);
+    add(c.place, leafPlaces.get(d.id) ?? []);
+    add(c.century, centuriesOf(d.id));
+    add(c.link, linksOf(d.id));
+    add(c.script, [d.x]);
+  }
+  return c;
+}
+
+/** Take a row of the panel: the search row searches the text; a filter
+ * replaces the text that found it. */
+function choose(s: Suggestion): void {
+  clearTimeout(typing);
+  const c = s.choice;
+  if (c.key === "text") return submit(false);
+  const r = parseHash();
+  qInput.value = "";
+  const base = { ...r, q: "", leaf: null, page: 1 };
+  const h = c.key === "years" ? hashFor({ ...base, from: c.from, to: c.to })
+    : c.key === "script" ? hashFor({ ...base, script: c.value as Script })
+    : hashFor({ ...base, [c.key]: [...r[c.key], c.value] });
+  history.pushState(null, "", h);
+  void route();
+}
+
+const panel = initPanel(
+  qInput,
+  $<HTMLElement>("#search-form"),
+  (q, scope) => (catalogue ? suggest(q, catalogue, parseHash(), LABELS, scope) : []),
+  choose,
+);
+
+// Backspace in an empty field takes away the last pill.
+qInput.addEventListener("keydown", (e) => {
+  if (e.key !== "Backspace" || qInput.value || qInput.selectionStart !== 0) return;
+  const last = pillsEl.querySelector<HTMLAnchorElement>("[data-pill]:last-child a");
+  if (!last) return;
+  e.preventDefault();
+  history.pushState(null, "", last.getAttribute("href")!);
+  void route();
+});
+
+// ---------- events ----------
 
 let typing: number | undefined;
 function submit(replace: boolean): void {
@@ -970,7 +1040,8 @@ $<HTMLFormElement>("#search-form").addEventListener("submit", (e) => {
 });
 qInput.addEventListener("input", () => {
   clearTimeout(typing);
-  typing = window.setTimeout(() => submit(true), 250);
+  // while a filter waits for its value, the text is that value, not a search
+  if (!panel.scoped()) typing = window.setTimeout(() => submit(true), 250);
 });
 fuzzySwitch.addEventListener("click", () => {
   fuzzySwitch.setAttribute("aria-checked", String(!fuzzyOn()));
@@ -1005,6 +1076,8 @@ document.addEventListener("keydown", (e) => {
     catalogueOrder.set(d.id, catalogueOrder.size);
   }
   index = buildIndex(docs);
+  catalogue = countCatalogue();
+  panel.refresh();
   renderedList = "";
   void route();
 })();
