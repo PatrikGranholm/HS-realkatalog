@@ -21,7 +21,8 @@ for working before they are on the server. They are stored on their side with
 an EXIF orientation; the ALTO coordinates are for the upright page.
 
 The persons and places of each leaf come from the NER results in data/ner
-(made with pipeline.ner), through the rules in pipeline/entities.py.
+(made with pipeline.ner), through the rules in pipeline/entities.py; the
+years its material is from out of its text, by pipeline/years.py.
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ from .entities import resolve_persons, resolve_places
 from .iiif import IIIF_BASE, IIIF_FOLDER
 from .manuscripta import Manuscripta, shelfmarks
 from .parse import join_text, parse_name, read_fields, signum
+from .years import years
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "source"
@@ -136,6 +138,7 @@ def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta:
             "headingLine": fields.heading_line,
             "persons": entities[0].get(xml.stem, []),
             "places": entities[1].get(xml.stem, []),
+            "years": years(join_text(texts)),  # [[start, end], ...] the material is from
             "htr": {"software": page.software, "models": page.models},
             # [x, y, w, h, text, polygon (x0,y0,x1,y1,...), words [[x, w], ...]]
             "lines": [
@@ -222,6 +225,7 @@ def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta:
             "r": sid,
             "p": " ; ".join(l["persons"]),  # for the Person and Ort filters
             "l": " ; ".join(l["places"]),
+            "y": l["years"],  # for the Tid filter
         }
         for l in leaves
     ]
@@ -264,7 +268,8 @@ def main(argv: list[str] | None = None) -> None:
         print(f"  {len(volumes)} volumes, {len(leaves)} leaves ({scripts['hw']} handwritten); "
               f"shelfmark line found on {found} of {sum(1 for l in leaves if l['volume'])}; "
               f"{sum('manuscripta' in v for v in volumes)} in manuscripta.se; "
-              f"persons on {sum(bool(l['persons']) for l in leaves)}, places on {sum(bool(l['places']) for l in leaves)}")
+              f"persons on {sum(bool(l['persons']) for l in leaves)}, places on {sum(bool(l['places']) for l in leaves)}, "
+              f"years on {sum(bool(l['years']) for l in leaves)}")
 
     # in the order of data/series.json
     order = [c["id"] for c in all_configs if c["id"] in built]

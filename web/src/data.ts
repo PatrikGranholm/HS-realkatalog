@@ -46,6 +46,7 @@ export interface Leaf {
   headingLine: number | null;
   persons: string[]; // found by NER in the text, one form each: "Rudbeck, Olof"
   places: string[]; // "Uppsala"
+  years: [number, number][]; // the years its material is from, out of the text
   htr: { software: string | null; models: string[] };
   lines: Line[];
 }
@@ -70,6 +71,7 @@ export interface SearchDoc {
   r: string; // series
   p: string; // persons, " ; " between
   l: string; // places, " ; " between
+  y: [number, number][]; // years the material is from
 }
 
 const base = import.meta.env.BASE_URL;

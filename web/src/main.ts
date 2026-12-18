@@ -57,6 +57,9 @@ interface Route {
   signum: string[]; // chosen Signum values: "k:F", "s:Fa", "v:Fa 3"
   person: string[]; // chosen persons: "Rudbeck, Olof"
   place: string[]; // chosen places: "Uppsala"
+  century: string[]; // chosen centuries: "1600"
+  from: number | null; // years the material is from
+  to: number | null;
   script: Script | null;
   page: number;
   leaf: string | null;
@@ -77,6 +80,9 @@ function parseHash(): Route {
     // names have commas of their own ("Rudbeck, Olof"), so ";" between them
     person: (p.get("person") ?? "").split(";").filter(Boolean),
     place: (p.get("ort") ?? "").split(";").filter(Boolean),
+    century: (p.get("sekel") ?? "").split(",").filter((v) => /^\d{3,4}$/.test(v)),
+    from: Number(p.get("från")) || null,
+    to: Number(p.get("till")) || null,
     script: script === "hw" || script === "typed" ? script : null,
     page: Math.max(1, Number(p.get("sida")) || 1),
     leaf: p.get("blad"),
@@ -91,6 +97,9 @@ function hashFor(r: Partial<Route>): string {
   if (r.signum?.length) p.set("signum", r.signum.join(","));
   if (r.person?.length) p.set("person", r.person.join(";"));
   if (r.place?.length) p.set("ort", r.place.join(";"));
+  if (r.century?.length) p.set("sekel", r.century.join(","));
+  if (r.from) p.set("från", String(r.from));
+  if (r.to) p.set("till", String(r.to));
   if (r.script) p.set("skrift", r.script);
   if (r.page && r.page > 1) p.set("sida", String(r.page));
   if (r.leaf) p.set("blad", r.leaf);
@@ -101,7 +110,7 @@ function hashFor(r: Partial<Route>): string {
 
 /** Is there a search or a filter other than Signum? */
 const narrowed = (r: Route) =>
-  Boolean(r.q.trim() || r.script || r.person.length || r.place.length);
+  Boolean(r.q.trim() || r.script || r.person.length || r.place.length || r.century.length || r.from || r.to);
 /** The series browsed volume by volume: chosen alone, with no search or other filter. */
 function browsedSeries(r: Route): Series | null {
   if (narrowed(r) || r.signum.length !== 1) return null;
@@ -145,8 +154,24 @@ const leafPersons = new Map<string, string[]>();
 const leafPlaces = new Map<string, string[]>();
 const byPerson = (r: Route): Keep => (x) => !r.person.length || r.person.some((v) => leafPersons.get(x.id)?.includes(v));
 const byPlace = (r: Route): Keep => (x) => !r.place.length || r.place.some((v) => leafPlaces.get(x.id)?.includes(v));
-type Filter = "signum" | "person" | "place" | "script";
-const FILTERS: Record<Filter, (r: Route) => Keep> = { signum: bySignum, person: byPerson, place: byPlace, script: byScript };
+// each leaf's years (the material's, out of the text) and their centuries
+const leafYears = new Map<string, [number, number][]>();
+const centuriesOf = (id: string) => [
+  ...new Set((leafYears.get(id) ?? []).flatMap(([a, b]) => Array.from({ length: Math.floor(b / 100) - Math.floor(a / 100) + 1 }, (_, i) => String((Math.floor(a / 100) + i) * 100)))),
+];
+const byCentury = (r: Route): Keep => (x) => !r.century.length || centuriesOf(x.id).some((c) => r.century.includes(c));
+/** Does the leaf have material from the route's year range? */
+const byYears = (r: Route): Keep => (x) => {
+  if (!r.from && !r.to) return true;
+  const from = r.from ?? 0, to = r.to ?? 9999;
+  return (leafYears.get(x.id) ?? []).some(([a, b]) => a <= to && b >= from);
+};
+const yearLabel = (r: Route) =>
+  r.from && r.to ? ` · ${r.from}–${r.to}` : r.from ? ` · från ${r.from}` : r.to ? ` · till och med ${r.to}` : "";
+type Filter = "signum" | "person" | "place" | "century" | "years" | "script";
+const FILTERS: Record<Filter, (r: Route) => Keep> = {
+  signum: bySignum, person: byPerson, place: byPlace, century: byCentury, years: byYears, script: byScript,
+};
 /** Keep a leaf that passes the filters, all or all but one. */
 const passes = (r: Route, except?: Filter): Keep => {
   const keeps = (Object.keys(FILTERS) as Filter[]).filter((f) => f !== except).map((f) => FILTERS[f](r));
@@ -172,7 +197,8 @@ const NEW_TAB = `target="_blank" rel="noopener"`;
 const EXT = `<svg class="size-3 text-subtle" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M7 1.5h3.5V5M10.5 1.5 5.5 6.5M9 7.5V10a.5.5 0 0 1-.5.5h-6.5a.5.5 0 0 1-.5-.5V3.5a.5.5 0 0 1 .5-.5H4.5"/></svg>`;
 const CHEVRON = `<svg class="size-4 shrink-0 text-subtle transition-transform [[open]>summary>&]:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>`;
 
-const filterCount = (r: Route) => r.signum.length + r.person.length + r.place.length + Number(Boolean(r.script));
+const filterCount = (r: Route) =>
+  r.signum.length + r.person.length + r.place.length + r.century.length + Number(Boolean(r.from || r.to)) + Number(Boolean(r.script));
 
 /** Brings the filter column back on large screens, where folding it hides it:
  * a row of its own over the results. Shown only while the column is folded. */
@@ -199,7 +225,7 @@ const current = (on: unknown) => (on ? ` aria-current="true"` : "");
 // ---------- filter panel ----------
 
 // Which <details> in the facet panel are open, kept across re-renders.
-const openFacets = new Set<string>(["panel", "signum", "skrift"]);
+const openFacets = new Set<string>(["panel", "signum", "tid", "skrift"]);
 try {
   if (localStorage.getItem("facets-closed") === "1" || matchMedia("(width < 64rem)").matches) openFacets.delete("panel");
 } catch {
@@ -248,6 +274,24 @@ facetsEl.addEventListener("input", (e) => {
   if (rows) rows.innerHTML = volumeRows.get(el.dataset.for)?.(el.value) ?? "";
 });
 
+// the years in the Tid section, taken on Enter or when leaving the two fields
+// (not when going from one to the other, which would redraw the panel)
+const takeYears = () => {
+  const val = (w: string) => Number(facetsEl.querySelector<HTMLInputElement>(`[data-year=${w}]`)?.value) || null;
+  const r = parseHash();
+  let [from, to] = [val("from"), val("to")];
+  if (from && to && from > to) [from, to] = [to, from];
+  if (from === r.from && to === r.to) return;
+  history.pushState(null, "", hashFor({ ...r, from, to, leaf: null, page: 1 }));
+  void route();
+};
+facetsEl.addEventListener("focusout", (e) => {
+  if ((e.target as HTMLElement).dataset.year && !(e.relatedTarget as HTMLElement | null)?.dataset?.year) takeYears();
+});
+facetsEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.target as HTMLElement).dataset.year) takeYears();
+});
+
 // "Visa filter" over the results: unfold the column again and go to it
 resultsEl.addEventListener("click", (e) => {
   if (!(e.target as HTMLElement).closest("[data-show-filters]")) return;
@@ -261,7 +305,7 @@ resultsEl.addEventListener("click", (e) => {
  * own filter, so a row tells how many choosing it gives. Before the search
  * data is loaded, Signum is counted over the catalogue's leaves, and the others
  * are not counted. */
-type FacetCounts = Record<Filter, Map<string, number> | null>;
+type FacetCounts = Record<Exclude<Filter, "years">, Map<string, number> | null>;
 function facetCounts(r: Route): FacetCounts {
   const tally = (f: Filter, values: (id: string) => (string | undefined)[]) => {
     const ids = find(r, passes(r, f))?.map((h) => h.id);
@@ -275,6 +319,7 @@ function facetCounts(r: Route): FacetCounts {
     signum: before ? new Map([...leafSignum.values()].flat().reduce((m, v) => m.set(v, (m.get(v) ?? 0) + 1), new Map<string, number>())) : tally("signum", (id) => leafSignum.get(id) ?? []),
     person: tally("person", (id) => leafPersons.get(id) ?? []),
     place: tally("place", (id) => leafPlaces.get(id) ?? []),
+    century: tally("century", centuriesOf),
     script: tally("script", (id) => [docById.get(id)?.x]),
   };
 }
@@ -416,8 +461,25 @@ function renderFacets(r: Route): void {
     return details(id, label, open ? lazyBodies.get(id)!() : "", "facet", !open);
   };
 
+  // time: a range of years, typed (taken on Enter or when leaving the field), and the centuries
+  const yearInput = (which: "from" | "to", v: number | null, label: string) =>
+    `<input type="number" inputmode="numeric" min="100" max="2029" data-year="${which}" value="${v ?? ""}" placeholder="${label}" aria-label="År ${label}"
+       class="form-input h-8 w-20 rounded border-line-strong bg-page px-2 text-xs text-body focus:border-accent focus:ring-accent">`;
+  const years = `<div class="flex items-center gap-2 px-4 pt-1 pb-2" role="group" aria-label="Årtal">
+      ${yearInput("from", r.from, "från")}<span class="text-subtle" aria-hidden="true">–</span>${yearInput("to", r.to, "till")}
+    </div>`;
+  const centuryRows = counts.century
+    ? [...new Set([...counts.century.keys(), ...r.century])]
+        .sort((a, b) => Number(a) - Number(b))
+        .map((c) => row(to({ century: r.century.includes(c) ? r.century.filter((x) => x !== c) : [...r.century, c] }), r.century.includes(c), `${c}-talet`, counts.century!.get(c) ?? 0))
+        .join("")
+    : "";
+  if (r.century.length || r.from || r.to) openFacets.add("tid"); // so the choice shows
+  const time = details("tid", "Tid", years + (centuryRows ? `<ul class="${FACET_LIST}">${centuryRows}</ul>` : "") +
+    `<p class="${FACET_NOTE}">Årtal funna automatiskt i texten, utom de om volymens senare historia (inköp, gåvor, flyttningar).</p>`, "facet");
+
   const n = filterCount(r);
-  const clear = n ? `<a class="block px-4 pt-3 pb-1 text-sm" href="${to({ signum: [], person: [], place: [], script: null })}">Rensa filter</a>` : "";
+  const clear = n ? `<a class="block px-4 pt-3 pb-1 text-sm" href="${to({ signum: [], person: [], place: [], century: [], from: null, to: null, script: null })}">Rensa filter</a>` : "";
   facetsEl.innerHTML = details(
     "panel",
     `Filter${n ? ` <span class="${BADGE}">${n}</span>` : ""}`,
@@ -425,6 +487,7 @@ function renderFacets(r: Route): void {
       details("signum", "Signum", !sig ? `<p class="${FACET_NOTE}">Laddar…</p>` : letterRows ? `<ul class="${FACET_LIST}">${letterRows}</ul>` : `<p class="${FACET_NOTE}">Inga signum</p>`, "facet") +
       searchable("person", "person", "Person", "Namn, t.ex. Rudbeck", "Ingen person", "sök på namn") +
       searchable("place", "ort", "Ort", "T.ex. Uppsala", "Ingen ort", "sök på ort") +
+      (index ? time : "") +
       // no section when no leaf of the chosen signum has a script
       (scriptRows ? details("skrift", "Skrift", `<ul class="${FACET_LIST}">${scriptRows}</ul>`, "facet") : ""),
     "panel",
@@ -543,7 +606,7 @@ async function leavesFor(ids: string[]): Promise<Map<string, Leaf>> {
 let renderedList = "";
 
 async function renderList(r: Route): Promise<void> {
-  const key = JSON.stringify([r.q, r.exact, r.signum, r.person, r.place, r.script, r.page, isSearch(r) ? index !== null : 0]);
+  const key = JSON.stringify([r.q, r.exact, r.signum, r.person, r.place, r.century, r.from, r.to, r.script, r.page, isSearch(r) ? index !== null : 0]);
   if (key === renderedList) {
     // same list: only move the mark of the current leaf
     for (const a of resultsEl.querySelectorAll<HTMLAnchorElement>("a[data-leaves]")) {
@@ -569,7 +632,8 @@ async function renderList(r: Route): Promise<void> {
     resultsEl.innerHTML = `
       ${filtersButton(r)}
       <p class="${STATUS}">${what}${r.script ? ` · ${SCRIPTS[r.script].toLowerCase()}` : ""}${r.signum.length ? ` i ${r.signum.map((v) => esc(signumLabel(v))).join(", ")}` : ""}${
-        r.person.length ? ` · ${r.person.map(esc).join(" eller ")}` : ""}${r.place.length ? ` · ${r.place.map(esc).join(" eller ")}` : ""}</p>
+        r.person.length ? ` · ${r.person.map(esc).join(" eller ")}` : ""}${r.place.length ? ` · ${r.place.map(esc).join(" eller ")}` : ""}${
+        r.century.length ? ` · ${r.century.map((c) => `${c}-talet`).join(" eller ")}` : ""}${yearLabel(r)}</p>
       ${
         hits.length
           ? `<ol class="${RESULTS}">${slice.map((h) => leaves.get(h.id) && leafItem(leaves.get(h.id)!, h, r)).filter(Boolean).join("")}</ol>`
@@ -678,6 +742,9 @@ async function renderLeaf(r: Route): Promise<void> {
     ["Rubrik", leaf.author ? highlight(leaf.author, match) : null],
     ["Personer", names(leaf.persons ?? [], (v) => ({ person: [v] }))],
     ["Orter", names(leaf.places ?? [], (v) => ({ place: [v] }))],
+    ["Årtal", leaf.years?.length
+      ? `${leaf.years.map(([a, b]) => `<a href="${hashFor({ from: a, to: b })}">${a === b ? a : `${a}–${b}`}</a>`).join(", ")} <span class="${NOTE}">(funna automatiskt i texten)</span>`
+      : null],
     ["Skrift", leaf.script ? SCRIPTS[leaf.script] : null],
   ];
   const models = leaf.htr.models.filter((m, j, a) => a.indexOf(m) === j);
@@ -762,7 +829,7 @@ async function route(): Promise<void> {
 let typing: number | undefined;
 function submit(replace: boolean): void {
   const r = parseHash();
-  const h = hashFor({ q: qInput.value.trim(), exact: !fuzzyOn(), signum: r.signum, person: r.person, place: r.place, script: r.script });
+  const h = hashFor({ q: qInput.value.trim(), exact: !fuzzyOn(), signum: r.signum, person: r.person, place: r.place, century: r.century, from: r.from, to: r.to, script: r.script });
   if (replace && r.q) history.replaceState(null, "", h);
   else history.pushState(null, "", h);
   void route();
@@ -806,6 +873,7 @@ document.addEventListener("keydown", (e) => {
     docById.set(d.id, d);
     leafPersons.set(d.id, d.p ? d.p.split(" ; ") : []);
     leafPlaces.set(d.id, d.l ? d.l.split(" ; ") : []);
+    leafYears.set(d.id, d.y ?? []);
   }
   index = buildIndex(docs);
   renderedList = "";

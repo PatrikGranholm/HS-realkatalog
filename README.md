@@ -33,6 +33,7 @@ pipeline/ (Python)                   web/ (Vite + TypeScript + Tailwind, static)
             (data/ner/, kept in git)
   entities.py  persons and places,
             one form each
+  years.py  the years the material is from
 ```
 
 ## Data
@@ -94,6 +95,21 @@ are right (Stiernhielm, Peringskiöld, Brenner, Bureus, Rudbeck; Uppsala, Småla
 tail still has HTR misreadings (`Broman`, `Broeman` beside `Broocman`) and names the model took for
 persons wrongly. The leaf view lists them as "funna automatiskt i texten".
 
+## Years
+
+`pipeline/years.py` finds the years in each leaf's text for the *Tid* filter, with
+HS-nominalkatalog's year parser: single years, ranges (`1661-63`), centuries and decades
+(`1700-talet`, `på 1640-talet`), skipping page, shelfmark and accession numbers. A leaf also tells
+the volume's later history, and those years are not the material's. So a year is left out after
+a word about that history in the same sentence (`Inköpt på Grenanders auktion i Skara 1851`,
+`aflemnades år 1780 till Riksarkivet`, `Saknad 1955`, a book cited about the volume), and when it
+is after 1850: in the F collection those were nearly all history, literature or the HTR misreading
+the century (`1855` for 1655). Later series may need that limit changed. Tested in
+`pipeline/tests/test_years.py`.
+
+For the F collection: years on 189 of 357 leaves, most of them in the 1600s (108 leaves) and
+1700s (68). Some years mentioned in passing remain (`efter Christi börd 1000`).
+
 ## Images
 
 The app takes the images from the IIIF server at iiif.manuscripta.se (IIPImage, Image API 3),
@@ -142,8 +158,8 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
 - **Filter** in the left column, each value with the number of leaves it gives:
   *Signum*, as in HS-nominalkatalog, the letter (F), its series (Fa, Fb …) and their
   volumes (Fa 3), any of them together; *Person* and *Ort*, the persons and places named
-  on the leaves, the 15 most frequent and a search box for the rest; and *Skrift*,
-  handwritten or typed leaves.
+  on the leaves, the 15 most frequent and a search box for the rest; *Tid*, a range of years
+  and the centuries the material is from; and *Skrift*, handwritten or typed leaves.
   The column can be folded away on large screens.
 - **Browse** by series (a series chosen alone under Signum) and then by volume. A volume with several leaves has tabs for its
   leaves, and ← → step through the leaves of the series.
@@ -152,5 +168,5 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   every line's outline. The ALTO and text files are linked for each leaf, and the volume's
   descriptions in manuscripta.se beside its shelfmark.
 
-URLs are shareable: `#q=Runica&signum=s:Fa,v:Fe 13&person=Rudbeck, Olof;Brenner, Elias&ort=Uppsala&skrift=hw&blad=fa-001_001`
+URLs are shareable: `#q=Runica&signum=s:Fa,v:Fe 13&person=Rudbeck, Olof;Brenner, Elias&ort=Uppsala&sekel=1600,1700&från=1650&till=1700&skrift=hw&blad=fa-001_001`
 (an older `serie=fa` still opens the series).
