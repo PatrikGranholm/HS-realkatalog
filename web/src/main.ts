@@ -60,6 +60,7 @@ interface Route {
   century: string[]; // chosen centuries: "1600"
   from: number | null; // years the material is from
   to: number | null;
+  link: string[]; // chosen Länkar values: "manuscripta", "ingen"
   script: Script | null;
   sort: Sort | null; // null: the default, relevance for a search, otherwise shelfmark
   page: number;
@@ -84,6 +85,7 @@ function parseHash(): Route {
     century: (p.get("sekel") ?? "").split(",").filter((v) => /^\d{3,4}$/.test(v)),
     from: Number(p.get("från")) || null,
     to: Number(p.get("till")) || null,
+    link: (p.get("lank") ?? "").split(",").filter((v) => v in LINK_VALUES),
     script: script === "hw" || script === "typed" ? script : null,
     sort: SORTS.some(([v]) => v === p.get("sort")) ? (p.get("sort") as Sort) : null,
     page: Math.max(1, Number(p.get("sida")) || 1),
@@ -102,6 +104,7 @@ function hashFor(r: Partial<Route>): string {
   if (r.century?.length) p.set("sekel", r.century.join(","));
   if (r.from) p.set("från", String(r.from));
   if (r.to) p.set("till", String(r.to));
+  if (r.link?.length) p.set("lank", r.link.join(","));
   if (r.script) p.set("skrift", r.script);
   if (r.sort) p.set("sort", r.sort);
   if (r.page && r.page > 1) p.set("sida", String(r.page));
@@ -113,7 +116,7 @@ function hashFor(r: Partial<Route>): string {
 
 /** Is there a search or a filter other than Signum? */
 const narrowed = (r: Route) =>
-  Boolean(r.q.trim() || r.script || r.person.length || r.place.length || r.century.length || r.from || r.to);
+  Boolean(r.q.trim() || r.script || r.person.length || r.place.length || r.century.length || r.from || r.to || r.link.length);
 /** The series browsed volume by volume: chosen alone, with no search or other filter. */
 function browsedSeries(r: Route): Series | null {
   if (narrowed(r) || r.signum.length !== 1) return null;
@@ -138,7 +141,14 @@ function indexSignum(): void {
     for (const h of s.headers) add(h, own);
     for (const v of catalog.volumes) if (v.series === s.id) for (const l of v.leaves) add(l, [...own, `v:${v.signum}`]);
   }
+  // the sites a leaf links to: its volume's descriptions (or a volume's it is shared with)
+  leafLinks.clear();
+  for (const v of catalog.volumes) if (v.manuscripta?.length) for (const l of v.leaves) leafLinks.set(l, ["manuscripta"]);
 }
+/** Values of the Länkar filter, as HS-nominalkatalog's: the sites a leaf links to, or none. */
+const LINK_VALUES: Record<string, string> = { manuscripta: "manuscripta.se", ingen: "Inga länkar" };
+const leafLinks = new Map<string, string[]>();
+const linksOf = (id: string) => leafLinks.get(id) ?? ["ingen"];
 
 type Keep = (x: { id: string; x?: string }) => boolean;
 
@@ -151,6 +161,7 @@ function find(r: Route, keep: Keep): Hit[] | null {
 }
 
 const bySignum = (r: Route): Keep => (x) => !r.signum.length || r.signum.some((v) => leafSignum.get(x.id)?.includes(v));
+const byLink = (r: Route): Keep => (x) => !r.link.length || linksOf(x.id).some((v) => r.link.includes(v));
 const byScript = (r: Route): Keep => (x) => !r.script || x.x === r.script;
 // each leaf's persons and places, from the search documents
 const leafPersons = new Map<string, string[]>();
@@ -171,9 +182,9 @@ const byYears = (r: Route): Keep => (x) => {
 };
 const yearLabel = (r: Route) =>
   r.from && r.to ? ` · ${r.from}–${r.to}` : r.from ? ` · från ${r.from}` : r.to ? ` · till och med ${r.to}` : "";
-type Filter = "signum" | "person" | "place" | "century" | "years" | "script";
+type Filter = "signum" | "person" | "place" | "century" | "years" | "link" | "script";
 const FILTERS: Record<Filter, (r: Route) => Keep> = {
-  signum: bySignum, person: byPerson, place: byPlace, century: byCentury, years: byYears, script: byScript,
+  signum: bySignum, person: byPerson, place: byPlace, century: byCentury, years: byYears, link: byLink, script: byScript,
 };
 /** Keep a leaf that passes the filters, all or all but one. */
 const passes = (r: Route, except?: Filter): Keep => {
@@ -293,7 +304,7 @@ const EXT = `<svg class="size-3 text-subtle" viewBox="0 0 12 12" fill="none" str
 const CHEVRON = `<svg class="size-4 shrink-0 text-subtle transition-transform [[open]>summary>&]:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>`;
 
 const filterCount = (r: Route) =>
-  r.signum.length + r.person.length + r.place.length + r.century.length + Number(Boolean(r.from || r.to)) + Number(Boolean(r.script));
+  r.signum.length + r.person.length + r.place.length + r.century.length + Number(Boolean(r.from || r.to)) + r.link.length + Number(Boolean(r.script));
 
 /** Brings the filter column back on large screens, where folding it hides it:
  * a row of its own over the results. Shown only while the column is folded. */
@@ -320,7 +331,7 @@ const current = (on: unknown) => (on ? ` aria-current="true"` : "");
 // ---------- filter panel ----------
 
 // Which <details> in the facet panel are open, kept across re-renders.
-const openFacets = new Set<string>(["panel", "signum", "tid", "skrift"]);
+const openFacets = new Set<string>(["panel", "signum", "tid", "lank", "skrift"]);
 try {
   if (localStorage.getItem("facets-closed") === "1" || matchMedia("(width < 64rem)").matches) openFacets.delete("panel");
 } catch {
@@ -426,6 +437,7 @@ function facetCounts(r: Route): FacetCounts {
     person: tally("person", (id) => leafPersons.get(id) ?? []),
     place: tally("place", (id) => leafPlaces.get(id) ?? []),
     century: tally("century", centuriesOf),
+    link: tally("link", linksOf),
     script: tally("script", (id) => [docById.get(id)?.x]),
   };
 }
@@ -584,8 +596,16 @@ function renderFacets(r: Route): void {
   const time = details("tid", "Tid", years + (centuryRows ? `<ul class="${FACET_LIST}">${centuryRows}</ul>` : "") +
     `<p class="${FACET_NOTE}">Årtal funna automatiskt i texten, utom de om volymens senare historia (inköp, gåvor, flyttningar).</p>`, "facet");
 
+  // links: the sites in a fixed order, then leaves without links
+  const linkRows = counts.link
+    ? Object.keys(LINK_VALUES)
+        .filter((v) => counts.link!.has(v) || r.link.includes(v))
+        .map((v) => row(to({ link: r.link.includes(v) ? r.link.filter((x) => x !== v) : [...r.link, v] }), r.link.includes(v), LINK_VALUES[v], counts.link!.get(v) ?? 0))
+        .join("")
+    : "";
+
   const n = filterCount(r);
-  const clear = n ? `<a class="block px-4 pt-3 pb-1 text-sm" href="${to({ signum: [], person: [], place: [], century: [], from: null, to: null, script: null })}">Rensa filter</a>` : "";
+  const clear = n ? `<a class="block px-4 pt-3 pb-1 text-sm" href="${to({ signum: [], person: [], place: [], century: [], from: null, to: null, link: [], script: null })}">Rensa filter</a>` : "";
   facetsEl.innerHTML = details(
     "panel",
     `Filter${n ? ` <span class="${BADGE}">${n}</span>` : ""}`,
@@ -594,6 +614,7 @@ function renderFacets(r: Route): void {
       searchable("person", "person", "Person", "Namn, t.ex. Rudbeck", "Ingen person", "sök på namn") +
       searchable("place", "ort", "Ort", "T.ex. Uppsala", "Ingen ort", "sök på ort") +
       (index ? time : "") +
+      (linkRows ? details("lank", "Länkar", `<ul class="${FACET_LIST}">${linkRows}</ul>`, "facet") : "") +
       // no section when no leaf of the chosen signum has a script
       (scriptRows ? details("skrift", "Skrift", `<ul class="${FACET_LIST}">${scriptRows}</ul>`, "facet") : ""),
     "panel",
@@ -712,7 +733,7 @@ async function leavesFor(ids: string[]): Promise<Map<string, Leaf>> {
 let renderedList = "";
 
 async function renderList(r: Route): Promise<void> {
-  const key = JSON.stringify([r.q, r.exact, r.signum, r.person, r.place, r.century, r.from, r.to, r.script, r.sort, r.page, isSearch(r) ? index !== null : 0]);
+  const key = JSON.stringify([r.q, r.exact, r.signum, r.person, r.place, r.century, r.from, r.to, r.link, r.script, r.sort, r.page, isSearch(r) ? index !== null : 0]);
   if (key === renderedList) {
     // same list: only move the mark of the current leaf
     for (const a of resultsEl.querySelectorAll<HTMLAnchorElement>("a[data-leaves]")) {
@@ -739,7 +760,8 @@ async function renderList(r: Route): Promise<void> {
       ${filtersButton(r)}
       <div class="${STATUS_ROW}"><p class="m-0 flex-1">${what}${r.script ? ` · ${SCRIPTS[r.script].toLowerCase()}` : ""}${r.signum.length ? ` i ${r.signum.map((v) => esc(signumLabel(v))).join(", ")}` : ""}${
         r.person.length ? ` · ${r.person.map(esc).join(" eller ")}` : ""}${r.place.length ? ` · ${r.place.map(esc).join(" eller ")}` : ""}${
-        r.century.length ? ` · ${r.century.map((c) => `${c}-talet`).join(" eller ")}` : ""}${yearLabel(r)}</p>${hits.length > 1 ? sortSelect(r) : ""}</div>
+        r.century.length ? ` · ${r.century.map((c) => `${c}-talet`).join(" eller ")}` : ""}${yearLabel(r)}${
+        r.link.length ? ` · ${r.link.map((v) => LINK_VALUES[v].toLowerCase()).join(" eller ")}` : ""}</p>${hits.length > 1 ? sortSelect(r) : ""}</div>
       ${
         hits.length
           ? `<ol class="${RESULTS}">${slice.map((h) => leaves.get(h.id) && leafItem(leaves.get(h.id)!, h, r)).filter(Boolean).join("")}</ol>`
@@ -935,7 +957,7 @@ async function route(): Promise<void> {
 let typing: number | undefined;
 function submit(replace: boolean): void {
   const r = parseHash();
-  const h = hashFor({ q: qInput.value.trim(), exact: !fuzzyOn(), signum: r.signum, person: r.person, place: r.place, century: r.century, from: r.from, to: r.to, script: r.script, sort: r.sort });
+  const h = hashFor({ q: qInput.value.trim(), exact: !fuzzyOn(), signum: r.signum, person: r.person, place: r.place, century: r.century, from: r.from, to: r.to, link: r.link, script: r.script, sort: r.sort });
   if (replace && r.q) history.replaceState(null, "", h);
   else history.pushState(null, "", h);
   void route();

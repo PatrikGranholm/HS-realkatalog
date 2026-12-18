@@ -159,7 +159,8 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   *Signum*, as in HS-nominalkatalog, the letter (F), its series (Fa, Fb …) and their
   volumes (Fa 3), any of them together; *Person* and *Ort*, the persons and places named
   on the leaves, the 15 most frequent and a search box for the rest; *Tid*, a range of years
-  and the centuries the material is from; and *Skrift*, handwritten or typed leaves.
+  and the centuries the material is from; *Länkar*, as in HS-nominalkatalog, leaves whose
+  volume is described in manuscripta.se or not; and *Skrift*, handwritten or typed leaves.
   The column can be folded away on large screens.
 - **Sort** the hits, with a menu beside their number as Libris's `sort-select`: *Relevans*
   (for a search), *Signum* (the catalogue's order, the default otherwise), *A–Ö* and *Ö–A* by
@@ -174,5 +175,5 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   every line's outline. The ALTO and text files are linked for each leaf, and the volume's
   descriptions in manuscripta.se beside its shelfmark.
 
-URLs are shareable: `#q=Runica&signum=s:Fa,v:Fe 13&person=Rudbeck, Olof;Brenner, Elias&ort=Uppsala&sekel=1600,1700&från=1650&till=1700&skrift=hw&sort=aldst&blad=fa-001_001`
+URLs are shareable: `#q=Runica&signum=s:Fa,v:Fe 13&person=Rudbeck, Olof;Brenner, Elias&ort=Uppsala&sekel=1600,1700&från=1650&till=1700&lank=manuscripta&skrift=hw&sort=aldst&blad=fa-001_001`
 (an older `serie=fa` still opens the series).
