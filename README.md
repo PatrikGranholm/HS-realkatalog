@@ -161,6 +161,10 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   on the leaves, the 15 most frequent and a search box for the rest; *Tid*, a range of years
   and the centuries the material is from; and *Skrift*, handwritten or typed leaves.
   The column can be folded away on large screens.
+- **Sort** the hits, with a menu beside their number as Libris's `sort-select`: *Relevans*
+  (for a search), *Signum* (the catalogue's order, the default otherwise), *A–Ö* and *Ö–A* by
+  title, and *Nyast* or *Äldst* by the years found on the leaf. Leaves without a title or a year
+  come last.
 - **Browse** by series (a series chosen alone under Signum) and then by volume. A volume with several leaves has tabs for its
   leaves, and ← → step through the leaves of the series.
 - **Leaf view** opens as a third column beside the list. Hovering a transcription line
@@ -168,5 +172,5 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   every line's outline. The ALTO and text files are linked for each leaf, and the volume's
   descriptions in manuscripta.se beside its shelfmark.
 
-URLs are shareable: `#q=Runica&signum=s:Fa,v:Fe 13&person=Rudbeck, Olof;Brenner, Elias&ort=Uppsala&sekel=1600,1700&från=1650&till=1700&skrift=hw&blad=fa-001_001`
+URLs are shareable: `#q=Runica&signum=s:Fa,v:Fe 13&person=Rudbeck, Olof;Brenner, Elias&ort=Uppsala&sekel=1600,1700&från=1650&till=1700&skrift=hw&sort=aldst&blad=fa-001_001`
 (an older `serie=fa` still opens the series).

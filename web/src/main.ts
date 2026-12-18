@@ -61,6 +61,7 @@ interface Route {
   from: number | null; // years the material is from
   to: number | null;
   script: Script | null;
+  sort: Sort | null; // null: the default, relevance for a search, otherwise shelfmark
   page: number;
   leaf: string | null;
   volume?: string | null; // the volume a shared leaf is seen in (Fe 13 for Fe 12–13's leaf)
@@ -84,6 +85,7 @@ function parseHash(): Route {
     from: Number(p.get("från")) || null,
     to: Number(p.get("till")) || null,
     script: script === "hw" || script === "typed" ? script : null,
+    sort: SORTS.some(([v]) => v === p.get("sort")) ? (p.get("sort") as Sort) : null,
     page: Math.max(1, Number(p.get("sida")) || 1),
     leaf: p.get("blad"),
     volume: p.get("volym"),
@@ -101,6 +103,7 @@ function hashFor(r: Partial<Route>): string {
   if (r.from) p.set("från", String(r.from));
   if (r.to) p.set("till", String(r.to));
   if (r.script) p.set("skrift", r.script);
+  if (r.sort) p.set("sort", r.sort);
   if (r.page && r.page > 1) p.set("sida", String(r.page));
   if (r.leaf) p.set("blad", r.leaf);
   if (r.leaf && r.volume) p.set("volym", r.volume);
@@ -178,8 +181,68 @@ const passes = (r: Route, except?: Filter): Keep => {
   return (x) => keeps.every((k) => k(x));
 };
 
-/** Hits for the route: the leaves found, each with the words that matched. */
-const hitsFor = (r: Route) => find(r, passes(r));
+// ---------- sort order of the hits ----------
+
+// as Libris's sort-select (lxlviewer, SearchResultSort.svelte), with Signum, the catalogue's own order
+type Sort = "relevans" | "signum" | "az" | "za" | "nyast" | "aldst";
+const SORTS: [Sort, string][] = [
+  ["relevans", "Relevans"],
+  ["signum", "Signum"],
+  ["az", "A–Ö"],
+  ["za", "Ö–A"],
+  ["nyast", "Nyast (årtal)"],
+  ["aldst", "Äldst (årtal)"],
+];
+/** The order in use: relevance only for a search with words. */
+const sortOf = (r: Route): Sort => (r.sort === "relevans" && !r.q.trim() ? "signum" : r.sort ?? (r.q.trim() ? "relevans" : "signum"));
+const catalogueOrder = new Map<string, number>(); // docs are in shelfmark order
+const titleKey = (id: string) => (docById.get(id)?.h ?? "").replace(/^[^\p{L}\p{N}]+/u, "");
+function sortHits(hits: Hit[], r: Route): Hit[] {
+  const sort = sortOf(r);
+  if (sort === "relevans") return hits;
+  const pos = (h: Hit) => catalogueOrder.get(h.id) ?? 0;
+  const first = (h: Hit) => leafYears.get(h.id)?.[0]?.[0];
+  const last = (h: Hit) => leafYears.get(h.id)?.at(-1)?.[1];
+  // leaves without a year, or without a title, come last, in shelfmark order
+  const by = (key: (h: Hit) => number | undefined, dir: 1 | -1) => (a: Hit, b: Hit) => {
+    const [x, y] = [key(a), key(b)];
+    return x === undefined || y === undefined ? Number(x === undefined) - Number(y === undefined) || pos(a) - pos(b) : (x - y) * dir || pos(a) - pos(b);
+  };
+  // by title; leaves without one last
+  const byTitle = (dir: 1 | -1) => (a: Hit, b: Hit) => {
+    const [x, y] = [titleKey(a.id), titleKey(b.id)];
+    return Number(!x) - Number(!y) || x.localeCompare(y, "sv") * dir || pos(a) - pos(b);
+  };
+  const cmp: Record<Exclude<Sort, "relevans">, (a: Hit, b: Hit) => number> = {
+    signum: (a, b) => pos(a) - pos(b),
+    aldst: by(first, 1),
+    nyast: by(last, -1),
+    az: byTitle(1),
+    za: byTitle(-1),
+  };
+  return [...hits].sort(cmp[sort]);
+}
+/** The sort menu beside the number of hits, as Libris's: a native select
+ * looking like a button, its label shown when there is room. */
+const SORT_ICON = `<svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.5v11M1.5 11.5l2 2 2-2M7.5 4h7M7.5 7.5h5M7.5 11h3"/></svg>`;
+const sortSelect = (r: Route) => `<div class="sort-select flex items-center gap-2">
+    <label for="search-sort" class="sr-only text-xs text-subtle sm:not-sr-only">Sortering:</label>
+    <div class="relative">
+      <span class="pointer-events-none absolute inset-y-0 left-2 flex items-center text-subtle">${SORT_ICON}</span>
+      <select id="search-sort" data-sort class="h-8 cursor-pointer appearance-none rounded border border-line-strong bg-page bg-none py-0 pr-7 pl-7 text-xs font-medium text-body transition-colors hover:bg-hover focus:border-accent focus:ring-accent">${SORTS.filter(
+        ([v]) => v !== "relevans" || r.q.trim(),
+      )
+        .map(([v, label]) => `<option value="${v}"${sortOf(r) === v ? " selected" : ""}>${label}</option>`)
+        .join("")}</select>
+      <span class="pointer-events-none absolute inset-y-0 right-1.5 flex items-center text-subtle">${CHEVRON}</span>
+    </div>
+  </div>`;
+
+/** Hits for the route: the leaves found, each with the words that matched, in the chosen order. */
+const hitsFor = (r: Route) => {
+  const hits = find(r, passes(r));
+  return hits && sortHits(hits, r);
+};
 
 // ---------- the look: class lists shared by the views, as in HS-nominalkatalog ----------
 
@@ -290,6 +353,17 @@ facetsEl.addEventListener("focusout", (e) => {
 });
 facetsEl.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.target as HTMLElement).dataset.year) takeYears();
+});
+
+// the sort menu over the hits
+resultsEl.addEventListener("change", (e) => {
+  const el = e.target as HTMLSelectElement;
+  if (!el.matches("select[data-sort]")) return;
+  const r = parseHash();
+  // the default order is left out of the address
+  const sort = el.value === (r.q.trim() ? "relevans" : "signum") ? null : (el.value as Sort);
+  history.pushState(null, "", hashFor({ ...r, sort, page: 1 }));
+  void route();
 });
 
 // "Visa filter" over the results: unfold the column again and go to it
@@ -606,7 +680,7 @@ async function leavesFor(ids: string[]): Promise<Map<string, Leaf>> {
 let renderedList = "";
 
 async function renderList(r: Route): Promise<void> {
-  const key = JSON.stringify([r.q, r.exact, r.signum, r.person, r.place, r.century, r.from, r.to, r.script, r.page, isSearch(r) ? index !== null : 0]);
+  const key = JSON.stringify([r.q, r.exact, r.signum, r.person, r.place, r.century, r.from, r.to, r.script, r.sort, r.page, isSearch(r) ? index !== null : 0]);
   if (key === renderedList) {
     // same list: only move the mark of the current leaf
     for (const a of resultsEl.querySelectorAll<HTMLAnchorElement>("a[data-leaves]")) {
@@ -631,9 +705,9 @@ async function renderList(r: Route): Promise<void> {
     const what = r.q.trim() ? `${plural(hits.length, "träff", "träffar")} för <strong>${esc(r.q)}</strong>` : plural(hits.length, "blad", "blad");
     resultsEl.innerHTML = `
       ${filtersButton(r)}
-      <p class="${STATUS}">${what}${r.script ? ` · ${SCRIPTS[r.script].toLowerCase()}` : ""}${r.signum.length ? ` i ${r.signum.map((v) => esc(signumLabel(v))).join(", ")}` : ""}${
+      <div class="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-4 py-2 text-sm leading-5 lg:px-6"><p class="m-0 flex-1">${what}${r.script ? ` · ${SCRIPTS[r.script].toLowerCase()}` : ""}${r.signum.length ? ` i ${r.signum.map((v) => esc(signumLabel(v))).join(", ")}` : ""}${
         r.person.length ? ` · ${r.person.map(esc).join(" eller ")}` : ""}${r.place.length ? ` · ${r.place.map(esc).join(" eller ")}` : ""}${
-        r.century.length ? ` · ${r.century.map((c) => `${c}-talet`).join(" eller ")}` : ""}${yearLabel(r)}</p>
+        r.century.length ? ` · ${r.century.map((c) => `${c}-talet`).join(" eller ")}` : ""}${yearLabel(r)}</p>${hits.length > 1 ? sortSelect(r) : ""}</div>
       ${
         hits.length
           ? `<ol class="${RESULTS}">${slice.map((h) => leaves.get(h.id) && leafItem(leaves.get(h.id)!, h, r)).filter(Boolean).join("")}</ol>`
@@ -829,7 +903,7 @@ async function route(): Promise<void> {
 let typing: number | undefined;
 function submit(replace: boolean): void {
   const r = parseHash();
-  const h = hashFor({ q: qInput.value.trim(), exact: !fuzzyOn(), signum: r.signum, person: r.person, place: r.place, century: r.century, from: r.from, to: r.to, script: r.script });
+  const h = hashFor({ q: qInput.value.trim(), exact: !fuzzyOn(), signum: r.signum, person: r.person, place: r.place, century: r.century, from: r.from, to: r.to, script: r.script, sort: r.sort });
   if (replace && r.q) history.replaceState(null, "", h);
   else history.pushState(null, "", h);
   void route();
@@ -874,6 +948,7 @@ document.addEventListener("keydown", (e) => {
     leafPersons.set(d.id, d.p ? d.p.split(" ; ") : []);
     leafPlaces.set(d.id, d.l ? d.l.split(" ; ") : []);
     leafYears.set(d.id, d.y ?? []);
+    catalogueOrder.set(d.id, catalogueOrder.size);
   }
   index = buildIndex(docs);
   renderedList = "";
