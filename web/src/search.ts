@@ -1,4 +1,4 @@
-import MiniSearch, { type SearchResult } from "minisearch";
+import MiniSearch, { type Query, type SearchResult } from "minisearch";
 import type { SearchDoc } from "./data";
 
 /** Fold case and diacritics so "Bure" finds "Buré" and "Gothicae" "Gothicæ". */
@@ -40,15 +40,51 @@ export interface Hit {
   terms: string[]; // the words of the leaf that matched, folded
 }
 
+/** A query's phrases, in quotes ("Monimenta Runica"; an unclosed quote runs
+ * to the end), each as its folded words, and the words outside them. */
+export function parseQuery(q: string): { words: string; phrases: string[][] } {
+  const phrases: string[][] = [];
+  const words = q.replace(/["”“„]([^"”“„]*)(?:["”“„]|$)/g, (_, p: string) => {
+    const ws = tokenize(p).map(fold).filter(Boolean);
+    if (ws.length) phrases.push(ws);
+    return " ";
+  });
+  return { words: words.trim(), phrases };
+}
+
+/** Do the words of a phrase stand together, in order, in one of the texts? */
+function hasPhrase(texts: string[], phrase: string[]): boolean {
+  return texts.some((t) => {
+    const ws = tokenize(t).map(fold);
+    for (let i = 0; i + phrase.length <= ws.length; i++) if (phrase.every((p, j) => ws[i + j] === p)) return true;
+    return false;
+  });
+}
+
 /** Exact spellings and prefixes first, then (with fuzzy) near spellings, so
- * "Bureus" lists Bureus before Burens. Each leaf appears once. */
-export function search(ms: MiniSearch<SearchDoc>, q: string, fuzzy: boolean, keep: (r: SearchResult) => boolean): Hit[] {
-  const qt = q.trim();
-  if (!qt) return [];
+ * "Bureus" lists Bureus before Burens. Each leaf appears once. A phrase in
+ * quotes matches its words exactly, together and in that order, in one field
+ * of the leaf (`texts` gives a leaf's fields). */
+export function search(
+  ms: MiniSearch<SearchDoc>, q: string, fuzzy: boolean, keep: (r: SearchResult) => boolean, texts: (id: string) => string[],
+): Hit[] {
+  const { words, phrases } = parseQuery(q);
+  if (!words && !phrases.length) return [];
+  const query: Query = phrases.length
+    ? {
+        combineWith: "AND",
+        queries: [
+          ...(words ? [words] : []),
+          { combineWith: "AND", fuzzy: false, prefix: false, queries: phrases.flat() },
+        ],
+      }
+    : words;
+  const inOrder = (id: string) => !phrases.length || phrases.every((p) => hasPhrase(texts(id), p));
   const seen = new Set<string>();
   const out: Hit[] = [];
-  for (const pass of fuzzy ? [false, true] : [false])
-    for (const r of ms.search(qt, { ...(pass ? {} : { fuzzy: false }), filter: (r) => keep(r) && !seen.has(r.id) })) {
+  // a phrase alone has no near spellings: one pass
+  for (const pass of fuzzy && words ? [false, true] : [false])
+    for (const r of ms.search(query, { ...(pass ? {} : { fuzzy: false }), filter: (r) => keep(r) && !seen.has(r.id) && inOrder(r.id) })) {
       seen.add(r.id);
       out.push({ id: r.id as string, terms: r.terms });
     }

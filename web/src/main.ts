@@ -153,12 +153,17 @@ const leafLinks = new Map<string, string[]>();
 const linksOf = (id: string) => leafLinks.get(id) ?? ["ingen"];
 
 type Keep = (x: { id: string; x?: string }) => boolean;
+/** A leaf's searched fields, for phrases: shelfmark, title, author, text. */
+const leafTexts = (id: string) => {
+  const d = docById.get(id);
+  return d ? [d.s, d.h, d.a, d.t] : [];
+};
 
 /** The leaves found for a query (or all leaves), kept by a filter: in rank
  * order, or catalogue order when there is no query. */
 function find(r: Route, keep: Keep): Hit[] | null {
   if (!index) return null;
-  if (r.q.trim()) return search(index, r.q, !r.exact, (h) => keep(h as { id: string; x?: string }));
+  if (r.q.trim()) return search(index, r.q, !r.exact, (h) => keep(h as { id: string; x?: string }), leafTexts);
   return docs.filter((d) => keep(d)).map((d) => ({ id: d.id, terms: [] }));
 }
 
@@ -827,7 +832,7 @@ async function renderLeaf(r: Route): Promise<void> {
   // search hits on this leaf: the terms MiniSearch matched, and the query's own
   let match: ((w: string) => boolean) | null = null;
   if (r.q.trim()) {
-    const hit = index ? search(index, r.q, !r.exact, (h) => h.id === leaf.id)[0] : undefined;
+    const hit = index ? search(index, r.q, !r.exact, (h) => h.id === leaf.id, leafTexts)[0] : undefined;
     match = matcher(hit?.terms ?? [], queryTerms(r.q));
   }
 

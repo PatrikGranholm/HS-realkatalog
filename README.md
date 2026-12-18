@@ -154,7 +154,10 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
 ## The app
 
 - **Search** covers shelfmark, author, title and full text. Matches with the exact spelling
-  come first, then near spellings (unless the *Liknande stavningar* switch is off).
+  come first, then near spellings (unless the *Liknande stavningar* switch is off). Words in
+  quotes are a phrase: `"Monimenta Runica"` finds them together and in that order, spelt
+  exactly, in one field. The switch and *Sökhjälp*, which explains the search, are in the
+  last row of the search panel, as in HS-nominalkatalog.
   As in HS-nominalkatalog (after Libris), the chosen filters show in the field as pills, each
   with a remove button, and clicking in the field opens a panel: a row that searches the text,
   persons, places, shelfmarks and centuries matching it, and the kinds of filter to add

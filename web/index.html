@@ -47,7 +47,17 @@
             <ul id="suggestions" role="listbox" aria-label="Förslag" class="peer max-h-96 overflow-y-auto py-1 empty:hidden"></ul>
             <p id="search-hint" hidden class="m-0 px-4 py-3 text-sm text-subtle"></p>
             <div id="filter-kinds" class="flex flex-wrap items-center gap-2 border-t border-line px-3.5 py-3 peer-empty:border-t-0"></div>
-            <div class="flex items-center justify-end gap-4 border-t border-line px-3.5 py-2">
+            <div class="flex items-center justify-between gap-4 border-t border-line px-3.5 py-2">
+              <!-- a switch for the search's spelling: on finds near spellings too -->
+              <button type="button" id="fuzzy" role="switch" aria-checked="true"
+                      title="Hitta även stavningar som skiljer sig en eller två bokstäver – HTR-texten har många fel"
+                      class="group/fuzzy flex items-center gap-2 rounded text-xs font-medium text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                <span aria-hidden="true"
+                      class="relative h-4.5 w-8 rounded-full border border-subtle transition-colors
+                             after:absolute after:top-0.5 after:left-0.5 after:size-3 after:rounded-full after:bg-subtle after:transition-transform
+                             group-aria-checked/fuzzy:border-accent group-aria-checked/fuzzy:bg-accent group-aria-checked/fuzzy:after:translate-x-3.5 group-aria-checked/fuzzy:after:bg-on-accent"></span>
+                Liknande stavningar
+              </button>
               <button type="button" id="help-toggle" aria-expanded="false" aria-controls="search-help"
                       class="group/help flex items-center gap-1 text-xs text-link hover:underline">
                 Sökhjälp
@@ -59,6 +69,9 @@
                 <dt>Ord</dt>
                 <dd class="m-0">Alla ord måste finnas på bladet. Början av ett ord räcker från tre tecken: <i>stiern</i> hittar Stiernhielm.
                   Stor och liten bokstav och accenter spelar ingen roll.</dd>
+                <dt>Fras</dt>
+                <dd class="m-0">Ord inom citattecken måste stå i den ordningen, intill varandra: <i>"Monimenta Runica"</i>.
+                  De söks exakt, utan liknande stavningar.</dd>
                 <dt>Stavning</dt>
                 <dd class="m-0">Med <i>Liknande stavningar</i> hittas också ord som skiljer sig en eller två bokstäver, t.ex. fel i HTR-texten.
                   Exakta träffar kommer först.</dd>
@@ -73,16 +86,6 @@
             </div>
           </div>
           </div>
-          <!-- a switch for the search's spelling: on finds near spellings too -->
-          <button type="button" id="fuzzy" role="switch" aria-checked="true"
-                  title="Hitta även stavningar som skiljer sig en eller två bokstäver – HTR-texten har många fel"
-                  class="group/fuzzy flex shrink-0 items-center gap-2 rounded text-xs font-medium text-body focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-            <span aria-hidden="true"
-                  class="relative h-4.5 w-8 rounded-full border border-subtle transition-colors
-                         after:absolute after:top-0.5 after:left-0.5 after:size-3 after:rounded-full after:bg-subtle after:transition-transform
-                         group-aria-checked/fuzzy:border-accent group-aria-checked/fuzzy:bg-accent group-aria-checked/fuzzy:after:translate-x-3.5 group-aria-checked/fuzzy:after:bg-on-accent"></span>
-            Liknande stavningar
-          </button>
         </form>
       </div>
     </header>
