@@ -163,6 +163,32 @@ NER results in `data/ner/` and the links in `data/links/` are committed, and the
 come from iiif.manuscripta.se. In the repo's settings, Pages must have *GitHub Actions* as
 its source.
 
+## Releases
+
+Versions follow [semantic versioning](https://semver.org/), as in HS-nominalkatalog: a new feature raises the
+minor version, fixes and corrections the patch version. `web/andringar.html` is the changelog the app links to
+as "Vad är nytt?", next to the version at the foot of the start page. Write it in Swedish for the people who
+search the catalogue, not for developers: what they can now do or will notice, not how it was done.
+
+Pushes do not change the version. A change that users will notice adds a line under
+`<section id="unreleased">`, headed "Nytt sedan version x.y.z", at the top of `web/andringar.html`, and creates
+the section if it is not there. The site is deployed on every push to main, so the change is live at once; a
+release only names a set of changes.
+
+To release, run the script with `minor`, `patch` or an explicit version, commit the result, and tag it:
+
+```bash
+.venv/bin/python -m pipeline.release 1.0.0   # names and dates the unreleased section, sets the version in
+                                             # pyproject.toml, web/package.json and web/package-lock.json
+git tag -a v1.0.0 -m "Release 1.0.0"
+git push origin v1.0.0
+```
+
+`.github/workflows/release.yml` checks that the tag matches both versions, has a section in the changelog and
+that no changes are left unreleased, runs the tests, builds the site and publishes a GitHub release. The release
+notes are generated from the commits, and the built site is attached as a zip. Both workflows build the site
+with the composite action in `.github/actions/build-site`.
+
 ## The app
 
 - **Search** covers shelfmark, author, title and full text. Matches with the exact spelling

@@ -742,6 +742,8 @@ function renderHome(r: Route): void {
       <ol class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
         ${catalog.series.map(seriesTile).join("")}
       </ol>
+      <p class="mt-10 mb-0 text-xs text-subtle">Version ${esc(import.meta.env.VITE_APP_VERSION)} ·
+        <a href="andringar.html">Vad är nytt?</a></p>
     </div>`;
 }
 

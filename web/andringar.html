@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vad är nytt? – Handskriftssamlingens realkatalog</title>
+    <meta name="description" content="Ändringar i sökappen för realkatalogen över Kungliga bibliotekets handskriftssamling, version för version." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 3h13l5 5v21H8z' fill='%23f3eee2' stroke='%23333' stroke-width='2'/%3E%3Cpath d='M12 12h10M12 16h10M12 20h7' stroke='%23333' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="flex items-center bg-appbar px-4 py-3 lg:h-19 lg:px-6 lg:py-0">
+        <a class="flex shrink-0 items-center gap-3 text-body no-underline hover:no-underline" href="./">
+          <svg class="size-8 shrink-0 text-brand" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M8 3h13l5 5v21H8z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M12 13h10M12 17h10M12 21h7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span class="flex flex-col">
+            <span class="font-serif text-lg leading-tight font-medium">Handskriftssamlingens realkatalog</span>
+            <span class="text-2xs text-subtle">Kungliga biblioteket · lösbladskatalog</span>
+          </span>
+        </a>
+      </div>
+    </header>
+
+    <!-- What has changed for the people who use the catalogue, newest first,
+         in plain Swedish. Each version is a <section id="version-x.y.z">: the
+         release workflow checks that the tagged version has one. Changes not
+         yet released go in <section id="unreleased"> at the top, headed
+         "Nytt sedan version x.y.z"; python -m pipeline.release names it. -->
+    <main class="max-w-2xl px-4 py-6 leading-relaxed lg:px-8 lg:py-8
+                 [&_h2]:mt-10 [&_h2]:mb-1 [&_h2]:font-serif [&_h2]:text-xl [&_h2]:font-medium
+                 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:my-1.5">
+      <p class="mt-0 mb-4 text-sm"><a href="./">← Till sökningen</a></p>
+      <h1 class="mt-2 mb-4 font-serif text-3xl font-medium tracking-tight">Vad är nytt?</h1>
+      <p class="my-3">Här ser du vad som har ändrats i tjänsten, med det senaste först.
+        Du använder version %VITE_APP_VERSION%.</p>
+
+      <section id="unreleased">
+        <h2>Inför den första versionen</h2>
+        <p class="my-3">Den första versionen. Med den kan du</p>
+        <ul>
+          <li>söka i texten på 357 fotograferade blad i realkatalogen, i elva serier från Fa till Fm. Texten har
+            lästs av automatiskt och kan innehålla fel, särskilt i signum och namn, så kontrollera alltid mot bilden
+            av bladet.</li>
+          <li>hitta ord som är stavade lite annorlunda, till exempel när den automatiska läsningen har tagit fel
+            på en bokstav. Det kan du stänga av med knappen <i>Liknande stavningar</i> under sökfältet.</li>
+          <li>söka på en fras inom citattecken: ”olof rudbeck” hittar bara blad där orden står intill varandra,
+            i den ordningen.</li>
+          <li>avgränsa sökningen med filter: signum, person, ort, tid (årtal och århundrade), länkar till
+            manuscripta.se och skrift (handskrivet eller maskinskrivet). Filtren visas som etiketter i sökfältet,
+            och när du skriver föreslås personer, orter, signum och århundraden. Under <i>Sökhjälp</i> står hur
+            det fungerar.</li>
+          <li>sortera filtren Person, Ort och Tid efter flest eller minst träffar, A–Ö eller Ö–A.</li>
+          <li>sortera träfflistan, som i Libris: Relevans, Signum, A–Ö, Ö–A, och Nyast eller Äldst efter årtalen
+            på bladet. En serie du bläddrar i sorteras på samma sätt.</li>
+          <li>bläddra igenom katalogen serie för serie, i signumordning.</li>
+          <li>se bilden av bladet bredvid texten och zooma in i den, med de tolkade raderna och dina sökord
+            markerade på bilden.</li>
+          <li>gå vidare från ett blad till volymens beskrivning i manuscripta.se, när den finns där.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
