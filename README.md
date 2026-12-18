@@ -2,7 +2,8 @@
 
 A search app for the *realkatalog* of KB's manuscript collection: a loose-leaf
 catalogue ordered by shelfmark, in which each leaf describes one volume. The older
-leaves are handwritten and the later ones typed. The leaves have been photographed and
+leaves are handwritten and the later ones typed. The leaves have been photographed with a
+mobile phone (the images are not KB's official digitisation, and the app says so) and
 read with [htrflow](https://github.com/AI-Riksarkivet/htrflow) (Riksarkivet's
 `yolo26s-handwritten-lines-2` for lines, `trocr-base-handwritten-hist-swe-2` for text).
 The app shows each leaf with deep zoom from the IIIF server at

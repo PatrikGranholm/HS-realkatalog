@@ -733,7 +733,8 @@ function renderHome(r: Route): void {
         <h1 class="mt-2 mb-4 font-serif text-3xl font-medium tracking-tight text-balance">Sök i handskriftssamlingens realkatalog</h1>
         <p class="my-3 leading-relaxed">Realkatalogen är en lösbladskatalog över handskrifterna, ordnad efter signum. Varje blad beskriver en volym:
         de äldsta bladen är handskrivna, de senare maskinskrivna. Här finns hittills
-        ${plural(leaves, "fotograferat blad", "fotograferade blad")} i ${plural(catalog.series.length, "serie", "serier")}.</p>
+        ${plural(leaves, "fotograferat blad", "fotograferade blad")} i ${plural(catalog.series.length, "serie", "serier")}. Bilderna är fotograferade med mobiltelefon och är inte
+        KB:s officiella digitalisering av katalogen.</p>
         <p class="my-3 leading-relaxed">Texten är tolkad automatiskt (HTR) med <a href="https://github.com/AI-Riksarkivet/htrflow" ${NEW_TAB}>htrflow</a> och
         Riksarkivets modeller och innehåller många fel, särskilt i signum och namn. Sökningen hittar därför
         som standard även liknande stavningar – kontrollera alltid mot bilden.</p>
@@ -990,9 +991,12 @@ async function renderLeaf(r: Route): Promise<void> {
     <div class="grid grid-cols-1 items-start gap-4 @3xl/leaf:grid-cols-[minmax(0,1.15fr)_minmax(260px,1fr)]">
       <div class="min-w-0">
         <div class="h-[60dvh] w-full overflow-hidden rounded-md bg-paper @3xl/leaf:h-[72dvh]" id="viewer" role="img" aria-label="Bild av katalogbladet ${esc(where)}"></div>
-        <label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs text-subtle">
-          <input type="checkbox" id="outlines" class="form-checkbox size-4 rounded-sm border-line-strong text-accent focus:ring-accent"${showOutlines ? " checked" : ""}> Visa HTR-rader på bilden
-        </label>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-subtle">
+          <label class="inline-flex cursor-pointer items-center gap-2">
+            <input type="checkbox" id="outlines" class="form-checkbox size-4 rounded-sm border-line-strong text-accent focus:ring-accent"${showOutlines ? " checked" : ""}> Visa HTR-rader på bilden
+          </label>
+          <span>Mobilfoto, inte KB:s officiella digitalisering</span>
+        </div>
       </div>
       <section class="flex min-w-0 flex-col @3xl/leaf:max-h-[72dvh]" aria-labelledby="transcript-title">
         <h3 id="transcript-title" class="mt-0 mb-2 text-sm font-medium">Transkription</h3>
