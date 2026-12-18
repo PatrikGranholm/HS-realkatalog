@@ -196,33 +196,61 @@ const SORTS: [Sort, string][] = [
 /** The order in use: relevance only for a search with words. */
 const sortOf = (r: Route): Sort => (r.sort === "relevans" && !r.q.trim() ? "signum" : r.sort ?? (r.q.trim() ? "relevans" : "signum"));
 const catalogueOrder = new Map<string, number>(); // docs are in shelfmark order
-const titleKey = (id: string) => (docById.get(id)?.h ?? "").replace(/^[^\p{L}\p{N}]+/u, "");
-function sortHits(hits: Hit[], r: Route): Hit[] {
-  const sort = sortOf(r);
-  if (sort === "relevans") return hits;
-  const pos = (h: Hit) => catalogueOrder.get(h.id) ?? 0;
-  const first = (h: Hit) => leafYears.get(h.id)?.[0]?.[0];
-  const last = (h: Hit) => leafYears.get(h.id)?.at(-1)?.[1];
-  // leaves without a year, or without a title, come last, in shelfmark order
-  const by = (key: (h: Hit) => number | undefined, dir: 1 | -1) => (a: Hit, b: Hit) => {
+const titleKey = (t: string | null | undefined) => (t ?? "").replace(/^[^\p{L}\p{N}]+/u, "");
+
+/** What an item (a leaf, a volume) is sorted by. */
+interface SortKeys<T> {
+  pos: (x: T) => number; // its place in the catalogue
+  title: (x: T) => string | null | undefined;
+  span: (x: T) => [number, number] | null; // its first and last year
+}
+/** The first and last of some years. */
+const spanOf = (ys: [number, number][]): [number, number] | null =>
+  ys.length ? [Math.min(...ys.map((y) => y[0])), Math.max(...ys.map((y) => y[1]))] : null;
+/** Items in an order other than relevance. */
+function sortBy<T>(items: T[], sort: Exclude<Sort, "relevans">, k: SortKeys<T>): T[] {
+  const first = (x: T) => k.span(x)?.[0];
+  const last = (x: T) => k.span(x)?.[1];
+  // those without a year come last, in shelfmark order
+  const by = (key: (x: T) => number | undefined, dir: 1 | -1) => (a: T, b: T) => {
     const [x, y] = [key(a), key(b)];
-    return x === undefined || y === undefined ? Number(x === undefined) - Number(y === undefined) || pos(a) - pos(b) : (x - y) * dir || pos(a) - pos(b);
+    return x === undefined || y === undefined ? Number(x === undefined) - Number(y === undefined) || k.pos(a) - k.pos(b) : (x - y) * dir || k.pos(a) - k.pos(b);
   };
   // by title; after them titles starting with a digit, mostly the volume's
-  // description read as a title ("1 portfölj, in 4:0."), and last leaves without one
+  // description read as a title ("1 portfölj, in 4:0."), and last those without one
   const group = (t: string) => (!t ? 2 : /^\p{N}/u.test(t) ? 1 : 0);
-  const byTitle = (dir: 1 | -1) => (a: Hit, b: Hit) => {
-    const [x, y] = [titleKey(a.id), titleKey(b.id)];
-    return group(x) - group(y) || x.localeCompare(y, "sv") * dir || pos(a) - pos(b);
+  const byTitle = (dir: 1 | -1) => (a: T, b: T) => {
+    const [x, y] = [titleKey(k.title(a)), titleKey(k.title(b))];
+    return group(x) - group(y) || x.localeCompare(y, "sv") * dir || k.pos(a) - k.pos(b);
   };
-  const cmp: Record<Exclude<Sort, "relevans">, (a: Hit, b: Hit) => number> = {
-    signum: (a, b) => pos(a) - pos(b),
+  const cmp: Record<Exclude<Sort, "relevans">, (a: T, b: T) => number> = {
+    signum: (a, b) => k.pos(a) - k.pos(b),
     aldst: by(first, 1),
     nyast: by(last, -1),
     az: byTitle(1),
     za: byTitle(-1),
   };
-  return [...hits].sort(cmp[sort]);
+  return [...items].sort(cmp[sort]);
+}
+function sortHits(hits: Hit[], r: Route): Hit[] {
+  const sort = sortOf(r);
+  if (sort === "relevans") return hits;
+  return sortBy(hits, sort, {
+    pos: (h) => catalogueOrder.get(h.id) ?? 0,
+    title: (h) => docById.get(h.id)?.h,
+    span: (h) => spanOf(leafYears.get(h.id) ?? []),
+  });
+}
+/** A series' volumes in the route's order; a volume's years are those of its leaves. */
+function sortVolumes(volumes: Volume[], leaves: Map<string, Leaf>, r: Route): Volume[] {
+  const sort = sortOf(r);
+  if (sort === "relevans" || sort === "signum") return volumes;
+  const pos = new Map(volumes.map((v, i) => [v, i]));
+  return sortBy(volumes, sort, {
+    pos: (v) => pos.get(v)!,
+    title: (v) => v.title,
+    span: (v) => spanOf(v.leaves.flatMap((id) => leaves.get(id)?.years ?? [])),
+  });
 }
 /** The sort menu beside the number of hits, as Libris's: a native select
  * looking like a button, its label shown when there is room. */
@@ -250,6 +278,8 @@ const hitsFor = (r: Route) => {
 
 const RESULTS = "max-w-5xl divide-y divide-line border-b border-line";
 // 48px high, as the Filter row beside it, so their lines meet
+// the same with a sort menu at its end
+const STATUS_ROW = "flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-4 py-2 text-sm leading-5 lg:px-6";
 const STATUS = "m-0 min-h-12 border-b border-line px-4 pt-3.5 pb-3.25 text-sm leading-5 lg:px-6";
 const BADGE = "min-w-4.5 rounded-full bg-accent px-1.5 text-center text-2xs text-on-accent";
 const EMPTY = "m-0 px-4 py-8 text-subtle lg:px-6";
@@ -707,7 +737,7 @@ async function renderList(r: Route): Promise<void> {
     const what = r.q.trim() ? `${plural(hits.length, "träff", "träffar")} för <strong>${esc(r.q)}</strong>` : plural(hits.length, "blad", "blad");
     resultsEl.innerHTML = `
       ${filtersButton(r)}
-      <div class="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-4 py-2 text-sm leading-5 lg:px-6"><p class="m-0 flex-1">${what}${r.script ? ` · ${SCRIPTS[r.script].toLowerCase()}` : ""}${r.signum.length ? ` i ${r.signum.map((v) => esc(signumLabel(v))).join(", ")}` : ""}${
+      <div class="${STATUS_ROW}"><p class="m-0 flex-1">${what}${r.script ? ` · ${SCRIPTS[r.script].toLowerCase()}` : ""}${r.signum.length ? ` i ${r.signum.map((v) => esc(signumLabel(v))).join(", ")}` : ""}${
         r.person.length ? ` · ${r.person.map(esc).join(" eller ")}` : ""}${r.place.length ? ` · ${r.place.map(esc).join(" eller ")}` : ""}${
         r.century.length ? ` · ${r.century.map((c) => `${c}-talet`).join(" eller ")}` : ""}${yearLabel(r)}</p>${hits.length > 1 ? sortSelect(r) : ""}</div>
       ${
@@ -723,10 +753,10 @@ async function renderList(r: Route): Promise<void> {
     const volumes = catalog.volumes.filter((v) => v.series === s.id);
     resultsEl.innerHTML = `
       ${filtersButton(r)}
-      <p class="${STATUS}"><a href="#">Alla serier</a> › <strong>${esc(s.signum)} ${esc(s.range)}</strong>${s.title ? ` · ${esc(s.title)}` : ""} · ${plural(volumes.length, "volym", "volymer")}</p>
+      <div class="${STATUS_ROW}"><p class="m-0 flex-1"><a href="#">Alla serier</a> › <strong>${esc(s.signum)} ${esc(s.range)}</strong>${s.title ? ` · ${esc(s.title)}` : ""} · ${plural(volumes.length, "volym", "volymer")}</p>${volumes.length > 1 ? sortSelect(r) : ""}</div>
       <ol class="${RESULTS}">
         ${headerItem(s, s.headers.length ? leaves.get(s.headers[0]) : undefined, r)}
-        ${volumes.map((v) => volumeItem(v, leaves, r)).join("")}
+        ${sortVolumes(volumes, leaves, r).map((v) => volumeItem(v, leaves, r)).join("")}
       </ol>`;
   } else {
     renderHome(r);

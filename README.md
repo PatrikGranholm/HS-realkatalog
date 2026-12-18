@@ -166,6 +166,7 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   title, and *Nyast* or *Äldst* by the years found on the leaf. Titles starting with a digit,
   mostly the volume's description read as a title, come after the others; leaves without a
   title or a year come last.
+  A series browsed alone sorts its volumes the same way, a volume by all its leaves' years.
 - **Browse** by series (a series chosen alone under Signum) and then by volume. A volume with several leaves has tabs for its
   leaves, and ← → step through the leaves of the series.
 - **Leaf view** opens as a third column beside the list. Hovering a transcription line
