@@ -10,6 +10,8 @@ The app shows each leaf with deep zoom from the IIIF server at
 image. It is built along the lines of HS-nominalkatalog and shares its look (after Libris):
 the green bar, Inter, a filter column, and the same colour tokens in `web/src/style.css`.
 
+The app is published at <https://patrikgranholm.github.io/HS-realkatalog/>.
+
 So far it covers the F collection, series **Fa–Fm** (Fa, Fb, Fc, Fd, Fe, Ff, Fg, Fh, Fi, Fl, Fm):
 357 leaves describing 235 volumes.
 
@@ -150,6 +152,16 @@ cd web && npm install && npm run dev
 some series, and with `--images local`, `--force-images` remakes images that are already up
 to date. To publish under
 a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run build`.
+
+## Publishing
+
+Every push to `main` builds the site and publishes it on GitHub Pages
+(`.github/workflows/pages.yml`, which can also be run by hand). The build, in
+`.github/actions/build-site/`, runs the tests, `pipeline.build` and `npm run build` with
+`BASE_PATH` set to the repo's name. It needs no photographs or downloads: the ALTO, the
+NER results in `data/ner/` and the links in `data/links/` are committed, and the images
+come from iiif.manuscripta.se. In the repo's settings, Pages must have *GitHub Actions* as
+its source.
 
 ## The app
 
