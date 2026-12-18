@@ -55,6 +55,8 @@ interface Route {
   q: string;
   exact: boolean; // no near spellings
   signum: string[]; // chosen Signum values: "k:F", "s:Fa", "v:Fa 3"
+  person: string[]; // chosen persons: "Rudbeck, Olof"
+  place: string[]; // chosen places: "Uppsala"
   script: Script | null;
   page: number;
   leaf: string | null;
@@ -72,6 +74,9 @@ function parseHash(): Route {
       // the old address of a series, "serie=fa"
       ...[p.get("serie")].map((id) => id && seriesById(id)).filter((x): x is Series => Boolean(x)).map(seriesValue),
     ],
+    // names have commas of their own ("Rudbeck, Olof"), so ";" between them
+    person: (p.get("person") ?? "").split(";").filter(Boolean),
+    place: (p.get("ort") ?? "").split(";").filter(Boolean),
     script: script === "hw" || script === "typed" ? script : null,
     page: Math.max(1, Number(p.get("sida")) || 1),
     leaf: p.get("blad"),
@@ -84,6 +89,8 @@ function hashFor(r: Partial<Route>): string {
   if (r.q) p.set("q", r.q);
   if (r.exact) p.set("exakt", "1");
   if (r.signum?.length) p.set("signum", r.signum.join(","));
+  if (r.person?.length) p.set("person", r.person.join(";"));
+  if (r.place?.length) p.set("ort", r.place.join(";"));
   if (r.script) p.set("skrift", r.script);
   if (r.page && r.page > 1) p.set("sida", String(r.page));
   if (r.leaf) p.set("blad", r.leaf);
@@ -92,12 +99,15 @@ function hashFor(r: Partial<Route>): string {
   return s ? `#${s}` : "#";
 }
 
+/** Is there a search or a filter other than Signum? */
+const narrowed = (r: Route) =>
+  Boolean(r.q.trim() || r.script || r.person.length || r.place.length);
 /** The series browsed volume by volume: chosen alone, with no search or other filter. */
 function browsedSeries(r: Route): Series | null {
-  if (r.q.trim() || r.script || r.signum.length !== 1) return null;
+  if (narrowed(r) || r.signum.length !== 1) return null;
   return catalog.series.find((s) => seriesValue(s) === r.signum[0]) ?? null;
 }
-const isSearch = (r: Route) => Boolean(r.q.trim() || r.script || (r.signum.length && !browsedSeries(r)));
+const isSearch = (r: Route) => narrowed(r) || Boolean(r.signum.length && !browsedSeries(r));
 
 // ---------- Signum, as in HS-nominalkatalog ----------
 
@@ -130,9 +140,21 @@ function find(r: Route, keep: Keep): Hit[] | null {
 
 const bySignum = (r: Route): Keep => (x) => !r.signum.length || r.signum.some((v) => leafSignum.get(x.id)?.includes(v));
 const byScript = (r: Route): Keep => (x) => !r.script || x.x === r.script;
+// each leaf's persons and places, from the search documents
+const leafPersons = new Map<string, string[]>();
+const leafPlaces = new Map<string, string[]>();
+const byPerson = (r: Route): Keep => (x) => !r.person.length || r.person.some((v) => leafPersons.get(x.id)?.includes(v));
+const byPlace = (r: Route): Keep => (x) => !r.place.length || r.place.some((v) => leafPlaces.get(x.id)?.includes(v));
+type Filter = "signum" | "person" | "place" | "script";
+const FILTERS: Record<Filter, (r: Route) => Keep> = { signum: bySignum, person: byPerson, place: byPlace, script: byScript };
+/** Keep a leaf that passes the filters, all or all but one. */
+const passes = (r: Route, except?: Filter): Keep => {
+  const keeps = (Object.keys(FILTERS) as Filter[]).filter((f) => f !== except).map((f) => FILTERS[f](r));
+  return (x) => keeps.every((k) => k(x));
+};
 
 /** Hits for the route: the leaves found, each with the words that matched. */
-const hitsFor = (r: Route) => find(r, (x) => bySignum(r)(x) && byScript(r)(x));
+const hitsFor = (r: Route) => find(r, passes(r));
 
 // ---------- the look: class lists shared by the views, as in HS-nominalkatalog ----------
 
@@ -150,7 +172,7 @@ const NEW_TAB = `target="_blank" rel="noopener"`;
 const EXT = `<svg class="size-3 text-subtle" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M7 1.5h3.5V5M10.5 1.5 5.5 6.5M9 7.5V10a.5.5 0 0 1-.5.5h-6.5a.5.5 0 0 1-.5-.5V3.5a.5.5 0 0 1 .5-.5H4.5"/></svg>`;
 const CHEVRON = `<svg class="size-4 shrink-0 text-subtle transition-transform [[open]>summary>&]:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>`;
 
-const filterCount = (r: Route) => r.signum.length + Number(Boolean(r.script));
+const filterCount = (r: Route) => r.signum.length + r.person.length + r.place.length + Number(Boolean(r.script));
 
 /** Brings the filter column back on large screens, where folding it hides it:
  * a row of its own over the results. Shown only while the column is folded. */
@@ -189,6 +211,7 @@ const lazyBodies = new Map<string, () => string>();
 const volumeRows = new Map<string, (q: string) => string>();
 const volumeQuery = new Map<string, string>();
 const VOLUMES_SHOWN = 20;
+const SEARCHABLE_SHOWN = 15;
 // a letter's series are shown at first when it is the only letter
 let lettersSeeded = false;
 
@@ -234,20 +257,25 @@ resultsEl.addEventListener("click", (e) => {
   d.querySelector("summary")?.focus();
 });
 
-/** Leaves per Signum value and per script for the route, each count leaving
- * out its own filter, so a row tells how many choosing it gives. Before the
- * search data is loaded, Signum is counted over the catalogue's leaves. */
-function facetCounts(r: Route): { signum: Map<string, number> | null; script: Map<string, number> | null } {
-  const tally = (ids: string[] | undefined, values: (id: string) => (string | undefined)[]) => {
+/** Leaves per value of each filter for the route, each count leaving out its
+ * own filter, so a row tells how many choosing it gives. Before the search
+ * data is loaded, Signum is counted over the catalogue's leaves, and the others
+ * are not counted. */
+type FacetCounts = Record<Filter, Map<string, number> | null>;
+function facetCounts(r: Route): FacetCounts {
+  const tally = (f: Filter, values: (id: string) => (string | undefined)[]) => {
+    const ids = find(r, passes(r, f))?.map((h) => h.id);
     if (!ids) return null;
     const m = new Map<string, number>();
     for (const id of ids) for (const v of values(id)) if (v) m.set(v, (m.get(v) ?? 0) + 1);
     return m;
   };
-  const signumIds = find(r, byScript(r))?.map((h) => h.id) ?? (r.q.trim() || r.script ? undefined : [...leafSignum.keys()]);
+  const before = !index && !narrowed(r);
   return {
-    signum: tally(signumIds, (id) => leafSignum.get(id) ?? []),
-    script: tally(find(r, bySignum(r))?.map((h) => h.id), (id) => [docById.get(id)?.x]),
+    signum: before ? new Map([...leafSignum.values()].flat().reduce((m, v) => m.set(v, (m.get(v) ?? 0) + 1), new Map<string, number>())) : tally("signum", (id) => leafSignum.get(id) ?? []),
+    person: tally("person", (id) => leafPersons.get(id) ?? []),
+    place: tally("place", (id) => leafPlaces.get(id) ?? []),
+    script: tally("script", (id) => [docById.get(id)?.x]),
   };
 }
 
@@ -351,13 +379,52 @@ function renderFacets(r: Route): void {
     .filter((x) => r.script === x || !counts.script || counts.script.get(x))
     .map((x) => row(to({ script: r.script === x ? null : x }), r.script === x, SCRIPTS[x], counts.script ? counts.script.get(x) ?? 0 : undefined))
     .join("");
+  // persons and places: the most frequent, and the rest by searching; built when opened
+  const searchable = (key: "person" | "place", id: string, label: string, placeholder: string, none: string, more: string) => {
+    const m = counts[key];
+    if (!m) return "";
+    const entries = [...m]
+      .concat(r[key].filter((v) => !m.has(v)).map((v): [string, number] => [v, 0]))
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "sv"));
+    if (!entries.length) return "";
+    const toggle = (v: string) => to({ [key]: r[key].includes(v) ? r[key].filter((x) => x !== v) : [...r[key], v] });
+    const list = (rows: [string, number][]) =>
+      `<ul class="${FACET_LIST}">${rows.map(([v, n]) => row(toggle(v), r[key].includes(v), esc(v), n)).join("")}</ul>`;
+    volumeRows.set(id, (q) => {
+      const terms = fold(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+      const found = terms.length
+        ? entries.filter(([v]) => {
+            const words = fold(v).split(/[^\p{L}\p{N}]+/u);
+            return terms.every((t) => words.some((w) => w.startsWith(t)));
+          })
+        : entries;
+      if (!found.length) return `<p class="${FACET_NOTE}">${none} ${esc(q)}</p>`;
+      const shown = found.slice(0, SEARCHABLE_SHOWN);
+      shown.push(...found.slice(SEARCHABLE_SHOWN).filter(([v]) => r[key].includes(v)));
+      const rest = found.length - shown.length;
+      return list(shown) + (rest ? `<p class="${FACET_NOTE}">${rest.toLocaleString("sv")} till – ${more}</p>` : "");
+    });
+    lazyBodies.set(id, () => {
+      const q = volumeQuery.get(id) ?? "";
+      const search = entries.length > SEARCHABLE_SHOWN
+        ? `<div class="${VOL_TOOLS} ml-4"><input type="search" class="${FACET_FILTER}" data-for="${id}" value="${esc(q)}" placeholder="${placeholder}" aria-label="Sök ${label.toLowerCase()}"></div>`
+        : "";
+      return `${search}<div data-rows>${volumeRows.get(id)!(q)}</div>`;
+    });
+    if (r[key].length) openFacets.add(id); // so the choice shows
+    const open = openFacets.has(id);
+    return details(id, label, open ? lazyBodies.get(id)!() : "", "facet", !open);
+  };
+
   const n = filterCount(r);
-  const clear = n ? `<a class="block px-4 pt-3 pb-1 text-sm" href="${to({ signum: [], script: null })}">Rensa filter</a>` : "";
+  const clear = n ? `<a class="block px-4 pt-3 pb-1 text-sm" href="${to({ signum: [], person: [], place: [], script: null })}">Rensa filter</a>` : "";
   facetsEl.innerHTML = details(
     "panel",
     `Filter${n ? ` <span class="${BADGE}">${n}</span>` : ""}`,
     clear +
       details("signum", "Signum", !sig ? `<p class="${FACET_NOTE}">Laddar…</p>` : letterRows ? `<ul class="${FACET_LIST}">${letterRows}</ul>` : `<p class="${FACET_NOTE}">Inga signum</p>`, "facet") +
+      searchable("person", "person", "Person", "Namn, t.ex. Rudbeck", "Ingen person", "sök på namn") +
+      searchable("place", "ort", "Ort", "T.ex. Uppsala", "Ingen ort", "sök på ort") +
       // no section when no leaf of the chosen signum has a script
       (scriptRows ? details("skrift", "Skrift", `<ul class="${FACET_LIST}">${scriptRows}</ul>`, "facet") : ""),
     "panel",
@@ -476,7 +543,7 @@ async function leavesFor(ids: string[]): Promise<Map<string, Leaf>> {
 let renderedList = "";
 
 async function renderList(r: Route): Promise<void> {
-  const key = JSON.stringify([r.q, r.exact, r.signum, r.script, r.page, isSearch(r) ? index !== null : 0]);
+  const key = JSON.stringify([r.q, r.exact, r.signum, r.person, r.place, r.script, r.page, isSearch(r) ? index !== null : 0]);
   if (key === renderedList) {
     // same list: only move the mark of the current leaf
     for (const a of resultsEl.querySelectorAll<HTMLAnchorElement>("a[data-leaves]")) {
@@ -501,7 +568,8 @@ async function renderList(r: Route): Promise<void> {
     const what = r.q.trim() ? `${plural(hits.length, "träff", "träffar")} för <strong>${esc(r.q)}</strong>` : plural(hits.length, "blad", "blad");
     resultsEl.innerHTML = `
       ${filtersButton(r)}
-      <p class="${STATUS}">${what}${r.script ? ` · ${SCRIPTS[r.script].toLowerCase()}` : ""}${r.signum.length ? ` i ${r.signum.map((v) => esc(signumLabel(v))).join(", ")}` : ""}</p>
+      <p class="${STATUS}">${what}${r.script ? ` · ${SCRIPTS[r.script].toLowerCase()}` : ""}${r.signum.length ? ` i ${r.signum.map((v) => esc(signumLabel(v))).join(", ")}` : ""}${
+        r.person.length ? ` · ${r.person.map(esc).join(" eller ")}` : ""}${r.place.length ? ` · ${r.place.map(esc).join(" eller ")}` : ""}</p>
       ${
         hits.length
           ? `<ol class="${RESULTS}">${slice.map((h) => leaves.get(h.id) && leafItem(leaves.get(h.id)!, h, r)).filter(Boolean).join("")}</ol>`
@@ -599,10 +667,17 @@ async function renderLeaf(r: Route): Promise<void> {
         .map((m) => `<a class="inline-flex items-center gap-1" href="${esc(m.url)}" ${NEW_TAB}>${esc(m.label)}${EXT}</a>`)
         .join(", ")}`
     : "";
+  // persons and places found in the text, each a link to the leaves that name it
+  const names = (vs: string[], filter: (v: string) => Partial<Route>) =>
+    vs.length
+      ? `${vs.map((v) => `<a href="${hashFor(filter(v))}">${esc(v)}</a>`).join(" · ")} <span class="${NOTE}">(funna automatiskt i texten)</span>`
+      : null;
   const fields: [string, string | null | undefined][] = [
     ["Signum", own ? esc(own.signum) + (volume && volume !== own ? ` <span class="${NOTE}">(visas bland bladen till ${esc(volume.signum)})</span>` : "") + described : series ? `${esc(series.signum)} ${esc(series.range)}` : null],
     ["Serie", series ? `<a href="${hashFor({ signum: [seriesValue(series)] })}">${esc(series.signum)} ${esc(series.range)}</a>${series.title ? ` · ${esc(series.title)}` : ""}` : null],
     ["Rubrik", leaf.author ? highlight(leaf.author, match) : null],
+    ["Personer", names(leaf.persons ?? [], (v) => ({ person: [v] }))],
+    ["Orter", names(leaf.places ?? [], (v) => ({ place: [v] }))],
     ["Skrift", leaf.script ? SCRIPTS[leaf.script] : null],
   ];
   const models = leaf.htr.models.filter((m, j, a) => a.indexOf(m) === j);
@@ -687,7 +762,7 @@ async function route(): Promise<void> {
 let typing: number | undefined;
 function submit(replace: boolean): void {
   const r = parseHash();
-  const h = hashFor({ q: qInput.value.trim(), exact: !fuzzyOn(), signum: r.signum, script: r.script });
+  const h = hashFor({ q: qInput.value.trim(), exact: !fuzzyOn(), signum: r.signum, person: r.person, place: r.place, script: r.script });
   if (replace && r.q) history.replaceState(null, "", h);
   else history.pushState(null, "", h);
   void route();
@@ -727,7 +802,11 @@ document.addEventListener("keydown", (e) => {
   }
   void route();
   docs = await loadSearchDocs();
-  for (const d of docs) docById.set(d.id, d);
+  for (const d of docs) {
+    docById.set(d.id, d);
+    leafPersons.set(d.id, d.p ? d.p.split(" ; ") : []);
+    leafPlaces.set(d.id, d.l ? d.l.split(" ; ") : []);
+  }
   index = buildIndex(docs);
   renderedList = "";
   void route();

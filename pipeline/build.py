@@ -19,6 +19,9 @@ photographs (JPEG) are read too and written, upright, to
 
 for working before they are on the server. They are stored on their side with
 an EXIF orientation; the ALTO coordinates are for the upright page.
+
+The persons and places of each leaf come from the NER results in data/ner
+(made with pipeline.ner), through the rules in pipeline/entities.py.
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 from . import alto
+from .entities import resolve_persons, resolve_places
 from .iiif import IIIF_BASE, IIIF_FOLDER
 from .manuscripta import Manuscripta, shelfmarks
 from .parse import join_text, parse_name, read_fields, signum
@@ -80,7 +84,19 @@ def make_images(src: Path, series: str, stem: str, force: bool) -> tuple[int, in
     return upright
 
 
-def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta: Manuscripta) -> tuple[dict, list[dict], list[dict], list[dict]]:
+def load_entities() -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    """Each leaf's persons and places, over all series at once, so that one
+    person has one form throughout."""
+    ner = {}
+    for f in sorted((ROOT / "data" / "ner").glob("*.json")):
+        ner.update(json.loads(f.read_text()))
+    if not ner:
+        print("  no data/ner: no persons or places (run python -m pipeline.ner)", file=sys.stderr)
+    return resolve_persons(ner), resolve_places(ner)
+
+
+def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta: Manuscripta,
+                 entities: tuple[dict[str, list[str]], dict[str, list[str]]]) -> tuple[dict, list[dict], list[dict], list[dict]]:
     sid = cfg["id"]
     folder = SOURCE / sid
     classes = page_classes(folder)
@@ -118,6 +134,8 @@ def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta:
             "title": fields.title,
             "author": fields.author,
             "headingLine": fields.heading_line,
+            "persons": entities[0].get(xml.stem, []),
+            "places": entities[1].get(xml.stem, []),
             "htr": {"software": page.software, "models": page.models},
             # [x, y, w, h, text, polygon (x0,y0,x1,y1,...), words [[x, w], ...]]
             "lines": [
@@ -202,6 +220,8 @@ def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta:
             "t": join_text([line[4] for line in l["lines"]]),
             "x": l["script"] or "",
             "r": sid,
+            "p": " ; ".join(l["persons"]),  # for the Person and Ort filters
+            "l": " ; ".join(l["places"]),
         }
         for l in leaves
     ]
@@ -231,9 +251,10 @@ def main(argv: list[str] | None = None) -> None:
 
     (OUT / "data" / "leaves").mkdir(parents=True, exist_ok=True)
     manuscripta = Manuscripta.load()
+    entities = load_entities()
     for cfg in configs:
         print(f"{cfg['signum']} (data/source/{cfg['id']})")
-        series, volumes, leaves, docs = build_series(cfg, args.images == "local", args.force_images, manuscripta)
+        series, volumes, leaves, docs = build_series(cfg, args.images == "local", args.force_images, manuscripta, entities)
         (OUT / "data" / "leaves" / f"{cfg['id']}.json").write_text(
             json.dumps(leaves, ensure_ascii=False, separators=(",", ":"))
         )
@@ -242,7 +263,8 @@ def main(argv: list[str] | None = None) -> None:
         found = sum(l["headingLine"] is not None for l in leaves if l["volume"])
         print(f"  {len(volumes)} volumes, {len(leaves)} leaves ({scripts['hw']} handwritten); "
               f"shelfmark line found on {found} of {sum(1 for l in leaves if l['volume'])}; "
-              f"{sum('manuscripta' in v for v in volumes)} in manuscripta.se")
+              f"{sum('manuscripta' in v for v in volumes)} in manuscripta.se; "
+              f"persons on {sum(bool(l['persons']) for l in leaves)}, places on {sum(bool(l['places']) for l in leaves)}")
 
     # in the order of data/series.json
     order = [c["id"] for c in all_configs if c["id"] in built]

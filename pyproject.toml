@@ -8,6 +8,7 @@ dependencies = ["pillow>=10"]
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 iiif = ["pyvips>=2.2"]  # pipeline.iiif, needs libvips
+ner = ["torch", "transformers>=5"]  # pipeline.ner
 
 [tool.pytest.ini_options]
 testpaths = ["pipeline/tests"]

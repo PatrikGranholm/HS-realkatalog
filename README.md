@@ -29,6 +29,10 @@ pipeline/ (Python)                   web/ (Vite + TypeScript + Tailwind, static)
   iiif.py   upright pyramid TIFFs for
             iiif.manuscripta.se
   manuscripta.py  links to manuscripta.se
+  ner.py    KB-BERT NER on the text
+            (data/ner/, kept in git)
+  entities.py  persons and places,
+            one form each
 ```
 
 ## Data
@@ -65,6 +69,30 @@ A volume about a range, Fe 12–13, links to each volume in it, and a range in m
 "Fe 19-20", to each of its volumes. A volume also links to the parts manuscripta.se describes on
 their own: Fa 10 to Fa 10:1–3, Fe 13 to Fe 13 A–C. "Fl 4a" is a volume of its own, so it is not
 linked from Fl 4.
+
+## Persons and places
+
+As in HS-nominalkatalog, KBLab's Swedish BERT model (`KB/bert-base-swedish-cased-ner`) finds
+the persons and places in each leaf's text. Its raw entities are in `data/ner/<series>.json`,
+committed, so the build needs no model; after the HTR of a series has changed, or a series is
+added, run it again (a leaf whose text is unchanged is not redone; seconds on a GPU):
+
+```bash
+.venv/bin/pip install -e '.[ner]'           # torch, transformers
+.venv/bin/python -m pipeline.ner            # -> data/ner/<series>.json
+```
+
+`pipeline/entities.py` turns the entities into one form per person and place, however the leaf
+or the HTR spells them: `Georgii Stiernhielm` and `Stjernhielms` are `Stiernhielm, Georg`, `Olao
+Rudbeck` and `Rudbecks` are `Rudbeck, Olof`, and `Upsala domkyrka`, `Uppsala stads` are
+`Uppsala`. A surname alone goes with the one person of that name written with forenames at least
+twice. A lone forename, a title word or an institution (`Kungliga Biblioteket`) is no value. Its
+rules are tested in `pipeline/tests/test_entities.py`; after changing them, build again.
+
+The figures for the F collection: 626 persons on 278 leaves, 231 places on 163. The most frequent
+are right (Stiernhielm, Peringskiöld, Brenner, Bureus, Rudbeck; Uppsala, Småland, Öland); the long
+tail still has HTR misreadings (`Broman`, `Broeman` beside `Broocman`) and names the model took for
+persons wrongly. The leaf view lists them as "funna automatiskt i texten".
 
 ## Images
 
@@ -113,7 +141,9 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   come first, then near spellings (unless the *Liknande stavningar* switch is off).
 - **Filter** in the left column, each value with the number of leaves it gives:
   *Signum*, as in HS-nominalkatalog, the letter (F), its series (Fa, Fb …) and their
-  volumes (Fa 3), any of them together; and *Skrift*, handwritten or typed leaves.
+  volumes (Fa 3), any of them together; *Person* and *Ort*, the persons and places named
+  on the leaves, the 15 most frequent and a search box for the rest; and *Skrift*,
+  handwritten or typed leaves.
   The column can be folded away on large screens.
 - **Browse** by series (a series chosen alone under Signum) and then by volume. A volume with several leaves has tabs for its
   leaves, and ← → step through the leaves of the series.
@@ -122,5 +152,5 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
   every line's outline. The ALTO and text files are linked for each leaf, and the volume's
   descriptions in manuscripta.se beside its shelfmark.
 
-URLs are shareable: `#q=Runica&signum=s:Fa,v:Fe 13&skrift=hw&blad=fa-001_001`
+URLs are shareable: `#q=Runica&signum=s:Fa,v:Fe 13&person=Rudbeck, Olof;Brenner, Elias&ort=Uppsala&skrift=hw&blad=fa-001_001`
 (an older `serie=fa` still opens the series).

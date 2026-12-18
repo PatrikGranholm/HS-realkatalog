@@ -44,6 +44,8 @@ export interface Leaf {
   title: string | null;
   author: string | null;
   headingLine: number | null;
+  persons: string[]; // found by NER in the text, one form each: "Rudbeck, Olof"
+  places: string[]; // "Uppsala"
   htr: { software: string | null; models: string[] };
   lines: Line[];
 }
@@ -66,6 +68,8 @@ export interface SearchDoc {
   t: string; // full text
   x: string; // script: hw, typed
   r: string; // series
+  p: string; // persons, " ; " between
+  l: string; // places, " ; " between
 }
 
 const base = import.meta.env.BASE_URL;
