@@ -111,13 +111,16 @@ a sub-path, e.g. on GitHub Pages, build with `BASE_PATH=/HS-realkatalog/ npm run
 
 - **Search** covers shelfmark, author, title and full text. Matches with the exact spelling
   come first, then near spellings (unless the *Liknande stavningar* switch is off).
-- **Filter** in the left column: series, and handwritten or typed leaves, each with the number
-  of leaves it gives. The column can be folded away on large screens.
-- **Browse** by series and then by volume. A volume with several leaves has tabs for its
+- **Filter** in the left column, each value with the number of leaves it gives:
+  *Signum*, as in HS-nominalkatalog, the letter (F), its series (Fa, Fb …) and their
+  volumes (Fa 3), any of them together; and *Skrift*, handwritten or typed leaves.
+  The column can be folded away on large screens.
+- **Browse** by series (a series chosen alone under Signum) and then by volume. A volume with several leaves has tabs for its
   leaves, and ← → step through the leaves of the series.
 - **Leaf view** opens as a third column beside the list. Hovering a transcription line
   outlines it on the image, and clicking it zooms there. Clicking a line on the image finds its text. *Visa HTR-rader på bilden* shows
   every line's outline. The ALTO and text files are linked for each leaf, and the volume's
   descriptions in manuscripta.se beside its shelfmark.
 
-URLs are shareable: `#q=Runica&serie=fa&skrift=hw&blad=fa-001_001`.
+URLs are shareable: `#q=Runica&signum=s:Fa,v:Fe 13&skrift=hw&blad=fa-001_001`
+(an older `serie=fa` still opens the series).

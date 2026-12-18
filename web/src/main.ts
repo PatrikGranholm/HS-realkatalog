@@ -46,6 +46,7 @@ function highlight(text: string, match: ((w: string) => boolean) | null): string
 }
 
 const seriesById = (id: string) => catalog.series.find((s) => s.id === id);
+const seriesBySignum = (signum: string) => catalog.series.find((s) => s.signum === signum);
 const volumeById = (id: string | null) => (id ? catalog.volumes.find((v) => v.id === id) : undefined);
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString("sv")} ${n === 1 ? one : many}`;
 const fuzzyOn = () => fuzzySwitch.getAttribute("aria-checked") === "true";
@@ -53,7 +54,7 @@ const fuzzyOn = () => fuzzySwitch.getAttribute("aria-checked") === "true";
 interface Route {
   q: string;
   exact: boolean; // no near spellings
-  series: string | null;
+  signum: string[]; // chosen Signum values: "k:F", "s:Fa", "v:Fa 3"
   script: Script | null;
   page: number;
   leaf: string | null;
@@ -66,7 +67,11 @@ function parseHash(): Route {
   return {
     q: p.get("q") ?? "",
     exact: p.get("exakt") === "1",
-    series: p.get("serie") || null,
+    signum: [
+      ...(p.get("signum") ?? "").split(",").filter(Boolean),
+      // the old address of a series, "serie=fa"
+      ...[p.get("serie")].map((id) => id && seriesById(id)).filter((x): x is Series => Boolean(x)).map(seriesValue),
+    ],
     script: script === "hw" || script === "typed" ? script : null,
     page: Math.max(1, Number(p.get("sida")) || 1),
     leaf: p.get("blad"),
@@ -78,7 +83,7 @@ function hashFor(r: Partial<Route>): string {
   const p = new URLSearchParams();
   if (r.q) p.set("q", r.q);
   if (r.exact) p.set("exakt", "1");
-  if (r.series) p.set("serie", r.series);
+  if (r.signum?.length) p.set("signum", r.signum.join(","));
   if (r.script) p.set("skrift", r.script);
   if (r.page && r.page > 1) p.set("sida", String(r.page));
   if (r.leaf) p.set("blad", r.leaf);
@@ -87,23 +92,47 @@ function hashFor(r: Partial<Route>): string {
   return s ? `#${s}` : "#";
 }
 
-const isSearch = (r: Route) => Boolean(r.q.trim() || r.script);
+/** The series browsed volume by volume: chosen alone, with no search or other filter. */
+function browsedSeries(r: Route): Series | null {
+  if (r.q.trim() || r.script || r.signum.length !== 1) return null;
+  return catalog.series.find((s) => seriesValue(s) === r.signum[0]) ?? null;
+}
+const isSearch = (r: Route) => Boolean(r.q.trim() || r.script || (r.signum.length && !browsedSeries(r)));
 
-type Keep = (x: { r?: string; x?: string }) => boolean;
+// ---------- Signum, as in HS-nominalkatalog ----------
+
+/** A series' Signum value: "s:Fa"; a series that is just its letter ("A")
+ * is the letter's value, "k:A", and its volumes sit on the letter. */
+const seriesValue = (s: Series) => (s.signum.length === 1 ? `k:${s.signum}` : `s:${s.signum}`);
+const signumLabel = (v: string) => v.slice(2);
+/** Each leaf's Signum values: its letter, its series, and the volumes it is
+ * about (a leaf about Fe 12–13 is also among Fe 13's). */
+const leafSignum = new Map<string, string[]>();
+function indexSignum(): void {
+  leafSignum.clear();
+  const add = (id: string, vs: string[]) => leafSignum.set(id, [...new Set([...(leafSignum.get(id) ?? []), ...vs])]);
+  for (const s of catalog.series) {
+    const own = [`k:${s.signum[0].toUpperCase()}`, seriesValue(s)];
+    for (const h of s.headers) add(h, own);
+    for (const v of catalog.volumes) if (v.series === s.id) for (const l of v.leaves) add(l, [...own, `v:${v.signum}`]);
+  }
+}
+
+type Keep = (x: { id: string; x?: string }) => boolean;
 
 /** The leaves found for a query (or all leaves), kept by a filter: in rank
  * order, or catalogue order when there is no query. */
 function find(r: Route, keep: Keep): Hit[] | null {
   if (!index) return null;
-  if (r.q.trim()) return search(index, r.q, !r.exact, (h) => keep(h as { r?: string; x?: string }));
+  if (r.q.trim()) return search(index, r.q, !r.exact, (h) => keep(h as { id: string; x?: string }));
   return docs.filter((d) => keep(d)).map((d) => ({ id: d.id, terms: [] }));
 }
 
-const bySeries = (r: Route): Keep => (x) => !r.series || x.r === r.series;
+const bySignum = (r: Route): Keep => (x) => !r.signum.length || r.signum.some((v) => leafSignum.get(x.id)?.includes(v));
 const byScript = (r: Route): Keep => (x) => !r.script || x.x === r.script;
 
 /** Hits for the route: the leaves found, each with the words that matched. */
-const hitsFor = (r: Route) => find(r, (x) => bySeries(r)(x) && byScript(r)(x));
+const hitsFor = (r: Route) => find(r, (x) => bySignum(r)(x) && byScript(r)(x));
 
 // ---------- the look: class lists shared by the views, as in HS-nominalkatalog ----------
 
@@ -121,7 +150,7 @@ const NEW_TAB = `target="_blank" rel="noopener"`;
 const EXT = `<svg class="size-3 text-subtle" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M7 1.5h3.5V5M10.5 1.5 5.5 6.5M9 7.5V10a.5.5 0 0 1-.5.5h-6.5a.5.5 0 0 1-.5-.5V3.5a.5.5 0 0 1 .5-.5H4.5"/></svg>`;
 const CHEVRON = `<svg class="size-4 shrink-0 text-subtle transition-transform [[open]>summary>&]:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>`;
 
-const filterCount = (r: Route) => Number(Boolean(r.series)) + Number(Boolean(r.script));
+const filterCount = (r: Route) => r.signum.length + Number(Boolean(r.script));
 
 /** Brings the filter column back on large screens, where folding it hides it:
  * a row of its own over the results. Shown only while the column is folded. */
@@ -148,18 +177,30 @@ const current = (on: unknown) => (on ? ` aria-current="true"` : "");
 // ---------- filter panel ----------
 
 // Which <details> in the facet panel are open, kept across re-renders.
-const openFacets = new Set<string>(["panel", "serie", "skrift"]);
+const openFacets = new Set<string>(["panel", "signum", "skrift"]);
 try {
   if (localStorage.getItem("facets-closed") === "1" || matchMedia("(width < 64rem)").matches) openFacets.delete("panel");
 } catch {
   /* storage unavailable: defaults */
 }
+// Volume lists are long, so a closed one is left empty and built when opened;
+// its search box only redraws the rows under it.
+const lazyBodies = new Map<string, () => string>();
+const volumeRows = new Map<string, (q: string) => string>();
+const volumeQuery = new Map<string, string>();
+const VOLUMES_SHOWN = 20;
+// a letter's series are shown at first when it is the only letter
+let lettersSeeded = false;
 
 facetsEl.addEventListener(
   "toggle",
   (e) => {
     const d = e.target as HTMLDetailsElement;
     if (!d.dataset.id) return;
+    if (d.open && d.dataset.lazy) {
+      d.insertAdjacentHTML("beforeend", lazyBodies.get(d.dataset.id)?.() ?? "");
+      delete d.dataset.lazy;
+    }
     if (d.open) openFacets.add(d.dataset.id);
     else openFacets.delete(d.dataset.id);
     // folding hides the column on large screens: keep focus on the way back
@@ -174,6 +215,16 @@ facetsEl.addEventListener(
   true,
 );
 
+// a volume list's search box
+facetsEl.addEventListener("input", (e) => {
+  const el = e.target as HTMLInputElement;
+  const d = el.closest<HTMLElement>("details");
+  if (!el.dataset.for || !d) return;
+  volumeQuery.set(el.dataset.for, el.value);
+  const rows = d.querySelector("[data-rows]");
+  if (rows) rows.innerHTML = volumeRows.get(el.dataset.for)?.(el.value) ?? "";
+});
+
 // "Visa filter" over the results: unfold the column again and go to it
 resultsEl.addEventListener("click", (e) => {
   if (!(e.target as HTMLElement).closest("[data-show-filters]")) return;
@@ -183,62 +234,133 @@ resultsEl.addEventListener("click", (e) => {
   d.querySelector("summary")?.focus();
 });
 
-/** Leaves per series and per script for the route, each count leaving out
- * its own filter, so a row tells how many choosing it gives. */
-function facetCounts(r: Route): { series: Map<string, number>; script: Map<string, number> | null } {
-  const count = (hits: Hit[] | null, key: "r" | "x") => {
-    if (!hits) return null;
+/** Leaves per Signum value and per script for the route, each count leaving
+ * out its own filter, so a row tells how many choosing it gives. Before the
+ * search data is loaded, Signum is counted over the catalogue's leaves. */
+function facetCounts(r: Route): { signum: Map<string, number> | null; script: Map<string, number> | null } {
+  const tally = (ids: string[] | undefined, values: (id: string) => (string | undefined)[]) => {
+    if (!ids) return null;
     const m = new Map<string, number>();
-    for (const h of hits) {
-      const v = docById.get(h.id)?.[key];
-      if (v) m.set(v, (m.get(v) ?? 0) + 1);
-    }
+    for (const id of ids) for (const v of values(id)) if (v) m.set(v, (m.get(v) ?? 0) + 1);
     return m;
   };
-  const series = count(find(r, byScript(r)), "r") ?? new Map(catalog.series.map((s) => [s.id, s.leaves]));
-  return { series, script: count(find(r, bySeries(r)), "x") };
+  const signumIds = find(r, byScript(r))?.map((h) => h.id) ?? (r.q.trim() || r.script ? undefined : [...leafSignum.keys()]);
+  return {
+    signum: tally(signumIds, (id) => leafSignum.get(id) ?? []),
+    script: tally(find(r, bySignum(r))?.map((h) => h.id), (id) => [docById.get(id)?.x]),
+  };
 }
 
+const FACET_LIST = "px-2 pb-1";
+const SUB_LIST = "pb-1 pl-6";
+const FACET_NOTE = "m-0 px-4 py-2 text-xs text-subtle";
+const SUB_NOTE = "m-0 py-1 pr-4 pl-12 text-2xs text-subtle";
+const VOL_TOOLS = "mt-1 mr-3 mb-1.5 ml-10 flex flex-wrap items-center gap-2";
+const FACET_FILTER = "form-input h-8 min-w-0 flex-[1_1_8em] rounded border-line-strong bg-page px-2 text-xs text-body focus:border-accent focus:ring-accent";
+const CHEVRON_SIDE = `<svg class="size-3.5 shrink-0 transition-transform [[open]>summary>&]:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>`;
+
 function renderFacets(r: Route): void {
-  const details = (id: string, summary: string, body: string, panel = false) =>
-    panel
-      ? `<details class="group/panel" data-id="${id}"${openFacets.has(id) ? " open" : ""}>
-          <summary class="flex h-12 cursor-pointer items-center gap-2 px-3 group-open/panel:border-b group-open/panel:border-line">
-            <span class="inline-flex items-center gap-1.5 rounded border border-chip-line bg-chip px-2 py-1 text-xs font-medium">
-              <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg>${summary}</span>
+  // the whole panel, one facet in it, or a folded list under a row
+  const look = {
+    panel: [
+      "group/panel",
+      "flex h-12 cursor-pointer items-center gap-2 px-3 group-open/panel:border-b group-open/panel:border-line",
+      (t: string) => `<span class="inline-flex items-center gap-1.5 rounded border border-chip-line bg-chip px-2 py-1 text-xs font-medium">
+              <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/></svg>${t}</span>
             <span class="ml-auto hidden size-8 items-center justify-center rounded border border-line-strong text-subtle transition-colors hover:bg-hover hover:text-body lg:flex" title="Dölj filter">
               <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3v10M10 8H2.5M5.5 5l-3 3 3 3"/></svg>
               <span class="sr-only">Dölj filter</span>
-            </span>
-          </summary>${body}</details>`
-      : `<details class="border-b border-line py-1 last:border-b-0" data-id="${id}"${openFacets.has(id) ? " open" : ""}>
-          <summary class="flex min-h-10 cursor-pointer items-center gap-1 px-4 py-1.5 text-sm font-medium"><span class="flex-1">${summary}</span>${CHEVRON}</summary>${body}</details>`;
+            </span>`,
+    ],
+    facet: [
+      "border-b border-line py-1 last:border-b-0",
+      "flex min-h-10 cursor-pointer items-center gap-1 px-4 py-1.5 text-sm font-medium",
+      (t: string) => `<span class="flex-1">${t}</span>${CHEVRON}`,
+    ],
+    sub: ["", "ml-8 flex cursor-pointer items-center gap-1 py-0.5 text-2xs text-subtle hover:text-body", (t: string) => `${CHEVRON_SIDE}${t}`],
+  } as const;
+  const details = (id: string, summary: string, body: string, kind: keyof typeof look, lazy = false) =>
+    `<details class="${look[kind][0]}" data-id="${id}"${openFacets.has(id) ? " open" : ""}${lazy ? ` data-lazy="1"` : ""}><summary class="${look[kind][1]}">${look[kind][2](summary)}</summary>${body}</details>`;
   const row = (href: string, on: boolean, label: string, n: number | undefined, sub = "") =>
     `<li><a class="group/row flex items-start gap-2.5 rounded px-2 py-1 text-sm text-body no-underline transition-colors hover:bg-hover hover:no-underline" href="${href}" aria-pressed="${on}"><span class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border border-line-strong bg-page text-transparent group-aria-pressed/row:border-accent group-aria-pressed/row:bg-accent group-aria-pressed/row:text-on-accent" aria-hidden="true"><svg class="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.5 2.5 2.5 4.5-6"/></svg></span><span class="min-w-0 group-aria-pressed/row:font-medium">${label}${n !== undefined ? `<span class="ml-1.5 text-2xs text-subtle tabular-nums">${n.toLocaleString("sv")}</span>` : ""}${sub ? `<span class="block text-2xs text-subtle">${sub}</span>` : ""}</span></a></li>`;
   const counts = facetCounts(r);
   const to = (patch: Partial<Route>) => hashFor({ ...r, leaf: null, page: 1, ...patch });
+  const chosen = (v: string) => r.signum.includes(v);
+  const signumRow = (v: string, label: string, n: number, sub = "") =>
+    row(to({ signum: chosen(v) ? r.signum.filter((x) => x !== v) : [...r.signum, v] }), chosen(v), label, n, sub);
 
-  const seriesRows = catalog.series
-    .filter((s) => r.series === s.id || counts.series.get(s.id))
-    .map((s) =>
-      row(to({ series: r.series === s.id ? null : s.id }), r.series === s.id,
-        `${esc(s.signum)} <span class="text-subtle">${esc(s.range)}</span>`, counts.series.get(s.id) ?? 0, s.title ? esc(s.title) : ""),
-    )
+  // Signum: the letters, each with its series and their volumes, in catalogue order
+  lazyBodies.clear();
+  volumeRows.clear();
+  const sig = counts.signum;
+  const volumes = (s: Series) => {
+    const entries = catalog.volumes
+      .filter((v) => v.series === s.id)
+      .map((v): [string, number] => [`v:${v.signum}`, sig?.get(`v:${v.signum}`) ?? 0])
+      .filter(([v, n]) => n || chosen(v));
+    if (!entries.length) return "";
+    const id = `v${s.signum}`;
+    if (entries.some(([v]) => chosen(v))) openFacets.add(id); // so the choice shows
+    // the volume's number, whole and from each part: "12–13" is found by "12" and "13"
+    const parts = (v: string) => {
+      const rest = v.slice(s.signum.length + 3).toLowerCase();
+      return [rest.replace(/[\s.]/g, ""), ...rest.split(/[\s.–-]+/)];
+    };
+    volumeRows.set(id, (q) => {
+      const query = q.replace(/[\s.]/g, "").toLowerCase();
+      const found = query ? entries.filter(([v]) => parts(v).some((p) => p.startsWith(query))) : entries;
+      if (!found.length) return `<p class="${SUB_NOTE}">Ingen volym ${esc(s.signum)} ${esc(q)}</p>`;
+      const shown = found.slice(0, VOLUMES_SHOWN);
+      shown.push(...found.slice(VOLUMES_SHOWN).filter(([v]) => chosen(v)));
+      const more = found.length - shown.length;
+      return `<ul class="${SUB_LIST}">${shown.map(([v, n]) => signumRow(v, esc(signumLabel(v)), n)).join("")}</ul>` +
+        (more ? `<p class="${SUB_NOTE}">${more.toLocaleString("sv")} till – sök på nummer</p>` : "");
+    });
+    lazyBodies.set(id, () => {
+      const q = volumeQuery.get(id) ?? "";
+      const search = entries.length > VOLUMES_SHOWN
+        ? `<div class="${VOL_TOOLS}"><input type="search" class="${FACET_FILTER}" data-for="${id}" value="${esc(q)}" placeholder="Volym, t.ex. 12" aria-label="Sök volym i ${esc(s.signum)}"></div>`
+        : "";
+      return `${search}<div data-rows>${volumeRows.get(id)!(q)}</div>`;
+    });
+    const open = openFacets.has(id);
+    return details(id, plural(entries.length, "volym", "volymer"), open ? lazyBodies.get(id)!() : "", "sub", !open);
+  };
+  const withVolumes = (row: string, s: Series | undefined, more = "") => row.replace(/<\/li>$/, () => `${s ? volumes(s) : ""}${more}</li>`);
+  const letters = [...new Set(catalog.series.map((s) => s.signum[0].toUpperCase()))].filter((l) => sig?.get(`k:${l}`) || chosen(`k:${l}`));
+  if (!lettersSeeded && sig) {
+    lettersSeeded = true;
+    if (letters.length === 1) openFacets.add(`k${letters[0]}`);
+  }
+  const letterRows = letters
+    .map((letter) => {
+      const own = catalog.series.filter((s) => s.signum[0].toUpperCase() === letter);
+      const series = own.filter((s) => s.signum.length > 1 && (sig?.get(seriesValue(s)) || chosen(seriesValue(s))));
+      if (series.some((s) => chosen(seriesValue(s)) || catalog.volumes.some((v) => v.series === s.id && chosen(`v:${v.signum}`)))) openFacets.add(`k${letter}`);
+      const seriesRows = series
+        .map((s) => withVolumes(signumRow(seriesValue(s), `${esc(s.signum)} <span class="text-subtle">${esc(s.range)}</span>`, sig?.get(seriesValue(s)) ?? 0, s.title ? esc(s.title) : ""), s))
+        .join("");
+      const sub = series.length ? details(`k${letter}`, plural(series.length, "serie", "serier"), `<ul class="${SUB_LIST}">${seriesRows}</ul>`, "sub") : "";
+      const collection = own.find((s) => s.collectionTitle)?.collectionTitle;
+      // volumes of the series that is just the letter ("A 14") sit on the letter
+      return withVolumes(signumRow(`k:${letter}`, `<b>${esc(letter)}</b>`, sig?.get(`k:${letter}`) ?? 0, collection ? esc(collection) : ""), seriesBySignum(letter), sub);
+    })
     .join("");
+
   const scriptRows = (Object.keys(SCRIPTS) as Script[])
     .filter((x) => r.script === x || !counts.script || counts.script.get(x))
     .map((x) => row(to({ script: r.script === x ? null : x }), r.script === x, SCRIPTS[x], counts.script ? counts.script.get(x) ?? 0 : undefined))
     .join("");
   const n = filterCount(r);
-  const clear = n ? `<a class="block px-4 pt-3 pb-1 text-sm" href="${to({ series: null, script: null })}">Rensa filter</a>` : "";
+  const clear = n ? `<a class="block px-4 pt-3 pb-1 text-sm" href="${to({ signum: [], script: null })}">Rensa filter</a>` : "";
   facetsEl.innerHTML = details(
     "panel",
     `Filter${n ? ` <span class="${BADGE}">${n}</span>` : ""}`,
     clear +
-      details("serie", "Serie", seriesRows ? `<ul class="px-2 pb-1">${seriesRows}</ul>` : `<p class="m-0 px-4 py-2 text-xs text-subtle">Inga serier</p>`) +
-      // no section when no leaf of the chosen series has a script
-      (scriptRows ? details("skrift", "Skrift", `<ul class="px-2 pb-1">${scriptRows}</ul>`) : ""),
-    true,
+      details("signum", "Signum", !sig ? `<p class="${FACET_NOTE}">Laddar…</p>` : letterRows ? `<ul class="${FACET_LIST}">${letterRows}</ul>` : `<p class="${FACET_NOTE}">Inga signum</p>`, "facet") +
+      // no section when no leaf of the chosen signum has a script
+      (scriptRows ? details("skrift", "Skrift", `<ul class="${FACET_LIST}">${scriptRows}</ul>`, "facet") : ""),
+    "panel",
   );
 }
 
@@ -266,7 +388,7 @@ function renderHome(r: Route): void {
 }
 
 function seriesTile(s: Series): string {
-  return `<li><a href="${hashFor({ series: s.id })}" class="flex h-full rounded-md border border-line bg-page px-3.5 py-3 text-body no-underline transition-colors hover:border-appbar-line hover:bg-hover hover:no-underline">
+  return `<li><a href="${hashFor({ signum: [seriesValue(s)] })}" class="flex h-full rounded-md border border-line bg-page px-3.5 py-3 text-body no-underline transition-colors hover:border-appbar-line hover:bg-hover hover:no-underline">
     <span class="flex min-w-0 flex-col gap-0.5">
       <span class="font-serif text-2xl leading-none font-medium text-brand">${esc(s.signum)} <span class="text-base text-subtle">${esc(s.range)}</span></span>
       ${s.title ? `<span class="mt-1 text-sm font-medium">${esc(s.title)}</span>` : ""}
@@ -354,7 +476,7 @@ async function leavesFor(ids: string[]): Promise<Map<string, Leaf>> {
 let renderedList = "";
 
 async function renderList(r: Route): Promise<void> {
-  const key = JSON.stringify([r.q, r.exact, r.series, r.script, r.page, isSearch(r) ? index !== null : 0]);
+  const key = JSON.stringify([r.q, r.exact, r.signum, r.script, r.page, isSearch(r) ? index !== null : 0]);
   if (key === renderedList) {
     // same list: only move the mark of the current leaf
     for (const a of resultsEl.querySelectorAll<HTMLAnchorElement>("a[data-leaves]")) {
@@ -376,23 +498,18 @@ async function renderList(r: Route): Promise<void> {
     const slice = hits.slice((r.page - 1) * PAGE, r.page * PAGE);
     const leaves = await leavesFor(slice.map((h) => h.id));
     if (renderedList !== key) return;
-    const s = r.series ? seriesById(r.series) : null;
     const what = r.q.trim() ? `${plural(hits.length, "träff", "träffar")} för <strong>${esc(r.q)}</strong>` : plural(hits.length, "blad", "blad");
     resultsEl.innerHTML = `
       ${filtersButton(r)}
-      <p class="${STATUS}">${what}${r.script ? ` · ${SCRIPTS[r.script].toLowerCase()}` : ""}${s ? ` i ${esc(s.signum)}` : ""}</p>
+      <p class="${STATUS}">${what}${r.script ? ` · ${SCRIPTS[r.script].toLowerCase()}` : ""}${r.signum.length ? ` i ${r.signum.map((v) => esc(signumLabel(v))).join(", ")}` : ""}</p>
       ${
         hits.length
           ? `<ol class="${RESULTS}">${slice.map((h) => leaves.get(h.id) && leafItem(leaves.get(h.id)!, h, r)).filter(Boolean).join("")}</ol>`
           : `<p class="${EMPTY}">Inga träffar. Prova en kortare sökning${r.exact ? " eller tillåt liknande stavningar" : ""} – HTR-texten kan avvika mycket från bladet.</p>`
       }
       ${pager(r, hits.length)}`;
-  } else if (r.series) {
-    const s = seriesById(r.series);
-    if (!s) {
-      resultsEl.innerHTML = `${filtersButton(r)}<p class="${EMPTY}">Serien ${esc(r.series)} finns inte. <a href="#">Till startsidan</a></p>`;
-      return;
-    }
+  } else if (browsedSeries(r)) {
+    const s = browsedSeries(r)!;
     const leaves = new Map((await loadLeaves(s.id)).map((l) => [l.id, l]));
     if (renderedList !== key) return;
     const volumes = catalog.volumes.filter((v) => v.series === s.id);
@@ -484,7 +601,7 @@ async function renderLeaf(r: Route): Promise<void> {
     : "";
   const fields: [string, string | null | undefined][] = [
     ["Signum", own ? esc(own.signum) + (volume && volume !== own ? ` <span class="${NOTE}">(visas bland bladen till ${esc(volume.signum)})</span>` : "") + described : series ? `${esc(series.signum)} ${esc(series.range)}` : null],
-    ["Serie", series ? `<a href="${hashFor({ series: series.id })}">${esc(series.signum)} ${esc(series.range)}</a>${series.title ? ` · ${esc(series.title)}` : ""}` : null],
+    ["Serie", series ? `<a href="${hashFor({ signum: [seriesValue(series)] })}">${esc(series.signum)} ${esc(series.range)}</a>${series.title ? ` · ${esc(series.title)}` : ""}` : null],
     ["Rubrik", leaf.author ? highlight(leaf.author, match) : null],
     ["Skrift", leaf.script ? SCRIPTS[leaf.script] : null],
   ];
@@ -570,7 +687,7 @@ async function route(): Promise<void> {
 let typing: number | undefined;
 function submit(replace: boolean): void {
   const r = parseHash();
-  const h = hashFor({ q: qInput.value.trim(), exact: !fuzzyOn(), series: r.series, script: r.script });
+  const h = hashFor({ q: qInput.value.trim(), exact: !fuzzyOn(), signum: r.signum, script: r.script });
   if (replace && r.q) history.replaceState(null, "", h);
   else history.pushState(null, "", h);
   void route();
@@ -603,6 +720,7 @@ document.addEventListener("keydown", (e) => {
 (async () => {
   try {
     catalog = await loadCatalog();
+    indexSignum();
   } catch (e) {
     resultsEl.innerHTML = `<p class="${EMPTY}">Kunde inte ladda katalogdata (${esc(String(e))}). Har <code>python -m pipeline.build</code> körts?</p>`;
     return;
