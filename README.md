@@ -16,7 +16,7 @@ the green bar, Inter, a filter column, and the same colour tokens in `web/src/st
 The app is published at <https://patrikgranholm.github.io/HS-realkatalog/>.
 
 So far it covers the F collection, series **Fa–Fm** (Fa, Fb, Fc, Fd, Fe, Ff, Fg, Fh, Fi, Fl, Fm):
-357 leaves describing 235 volumes.
+355 leaves describing 235 volumes.
 
 ```
 data/source/<series>/                leaves as photographed: .jpg (not in git), ALTO .xml, .txt (htrflow)
@@ -95,7 +95,7 @@ Rudbeck` and `Rudbecks` are `Rudbeck, Olof`, and `Upsala domkyrka`, `Uppsala sta
 twice. A lone forename, a title word or an institution (`Kungliga Biblioteket`) is no value. Its
 rules are tested in `pipeline/tests/test_entities.py`; after changing them, build again.
 
-The figures for the F collection: 626 persons on 278 leaves, 231 places on 163. The most frequent
+The figures for the F collection: 587 persons on 285 leaves, 249 places on 167. The most frequent
 are right (Stiernhielm, Peringskiöld, Brenner, Bureus, Rudbeck; Uppsala, Småland, Öland); the long
 tail still has HTR misreadings (`Broman`, `Broeman` beside `Broocman`) and names the model took for
 persons wrongly. The leaf view lists them as "funna automatiskt i texten".
@@ -112,8 +112,8 @@ is after 1850: in the F collection those were nearly all history, literature or 
 the century (`1855` for 1655). Later series may need that limit changed. Tested in
 `pipeline/tests/test_years.py`.
 
-For the F collection: years on 189 of 357 leaves, most of them in the 1600s (108 leaves) and
-1700s (68). Some years mentioned in passing remain (`efter Christi börd 1000`).
+For the F collection: years on 188 of 355 leaves, most of them in the 1600s (111 leaves) and
+1700s (62). Some years mentioned in passing remain (`efter Christi börd 1000`).
 
 ## Images
 
