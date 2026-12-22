@@ -95,7 +95,7 @@ Rudbeck` and `Rudbecks` are `Rudbeck, Olof`, and `Upsala domkyrka`, `Uppsala sta
 twice. A lone forename, a title word or an institution (`Kungliga Biblioteket`) is no value. Its
 rules are tested in `pipeline/tests/test_entities.py`; after changing them, build again.
 
-The figures for the F collection: 587 persons on 285 leaves, 249 places on 167. The most frequent
+The figures for the F collection: 586 persons on 285 leaves, 249 places on 167. The most frequent
 are right (Stiernhielm, Peringskiöld, Brenner, Bureus, Rudbeck; Uppsala, Småland, Öland); the long
 tail still has HTR misreadings (`Broman`, `Broeman` beside `Broocman`) and names the model took for
 persons wrongly. The leaf view lists them as "funna automatiskt i texten".

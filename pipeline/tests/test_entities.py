@@ -35,6 +35,11 @@ def test_one_form_per_person():
     assert p["d"] == ["Carl XI", "Brenner, Elias", "Leitz, Johan"]  # a lone forename is no person
 
 
+def test_common_forename_alone_is_no_person():
+    assert resolve_persons(leaves(a=[("PER", "Björns"), ("PER", "Björn Hallström")]))["a"] == ["Hallström, Björn"]
+    assert resolve_persons(leaves(a=[("PER", "Björns")]))["a"] == []
+
+
 def test_surname_alone_needs_the_full_name_twice():
     p = resolve_persons(leaves(a=[("PER", "Nescher")], b=[("PER", "Trolman Nescher"), ("PER", "Nescher")]))
     assert p["a"] == ["Nescher"]
