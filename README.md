@@ -5,7 +5,9 @@ catalogue ordered by shelfmark, in which each leaf describes one volume. The old
 leaves are handwritten and the later ones typed. The leaves have been photographed with a
 mobile phone (the images are not KB's official digitisation, and the app says so) and
 read with [htrflow](https://github.com/AI-Riksarkivet/htrflow) (Riksarkivet's
-`yolo26s-handwritten-lines-2` for lines, `trocr-base-handwritten-hist-swe-2` for text).
+`yolo26s-handwritten-lines-2` for lines, `trocr-base-handwritten-hist-swe-2` for text). Each
+line was then read again with `swedish-lion-trocr-large-handwritten-char`, keeping htrflow's
+text where that model gave none (the run of 21 December 2026).
 The app shows each leaf with deep zoom from the IIIF server at
 [manuscripta.se](https://www.manuscripta.se), with the HTR lines and the matched words drawn on the
 image. It is built along the lines of HS-nominalkatalog and shares its look (after Libris):

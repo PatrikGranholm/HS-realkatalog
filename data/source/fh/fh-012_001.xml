@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-4.xsd">
     <Description>
         <MeasurementUnit>pixel</MeasurementUnit>
@@ -32,39 +32,48 @@
                 processor_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
             </processingStepSettings>
         </Processing>
+        <Processing ID="step3">
+            <processingStepDescription>LionLines</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/swedish-lion-trocr-large-handwritten-char
+                model_version: 211e6b9c155ff7744e5d189901543a6a78a34938
+                decoding: greedy
+                lines: 2 read, 0 kept from HTRflow
+            </processingStepSettings>
+        </Processing>
     </Description>
     <ReadingOrder>
         <OrderedGroup ID="ro">
-            <ElementRef ID="ro_kb-fh-012_001_textline0" REF="kb-fh-012_001_textline0" />
-            <ElementRef ID="ro_kb-fh-012_001_textline1" REF="kb-fh-012_001_textline1" />
+            <ElementRef ID="ro_kb-fh-012_001_textline0" REF="kb-fh-012_001_textline0"/>
+            <ElementRef ID="ro_kb-fh-012_001_textline1" REF="kb-fh-012_001_textline1"/>
         </OrderedGroup>
     </ReadingOrder>
     <Layout>
         <Page WIDTH="3024" HEIGHT="4032" PC="0.9640" PHYSICAL_IMG_NR="0" ID="_kb-fh-012_001">
-            <TopMargin />
-            <LeftMargin />
-            <RightMargin />
-            <BottomMargin />
+            <TopMargin/>
+            <LeftMargin/>
+            <RightMargin/>
+            <BottomMargin/>
             <PrintSpace>
                 
                 <TextBlock ID="kb-fh-012_001" HPOS="0" VPOS="0" HEIGHT="4032" WIDTH="3024" CS="false">
                     <Shape>
                         <Polygon POINTS="0,0 3024,0 3024,4032 0,4032"/>
                     </Shape>
-                    <TextLine ID="kb-fh-012_001_textline0"  HPOS="1178" VPOS="1159" HEIGHT="91" WIDTH="283">
+                    <TextLine ID="kb-fh-012_001_textline0" HPOS="1178" VPOS="1159" HEIGHT="91" WIDTH="283">
                         <Shape>
                             <Polygon POINTS="1178,1159 1178,1244 1184,1247 1442,1250 1461,1241 1461,1181 1455,1174 1455,1159 1404,1159 1395,1165 1326,1178 1304,1174 1297,1159"/>
                         </Shape>
-                        <String ID="kb-fh-012_001_textline0_word0"  HPOS="1178" VPOS="1159" HEIGHT="91" WIDTH="82" CONTENT="P." />
-                        <String ID="kb-fh-012_001_textline0_word1"  HPOS="1260" VPOS="1159" HEIGHT="91" WIDTH="94" CONTENT="n." />
-                        <String ID="kb-fh-012_001_textline0_word2"  HPOS="1354" VPOS="1159" HEIGHT="91" WIDTH="107" CONTENT="12" />
-                    </TextLine>
-                    <TextLine ID="kb-fh-012_001_textline1"  HPOS="1156" VPOS="1420" HEIGHT="79" WIDTH="211">
+                        <String ID="kb-fh-012_001_textline0_word0" HPOS="1178" VPOS="1159" HEIGHT="91" WIDTH="94" CONTENT="F." WC="0.7703"/>
+                        <String ID="kb-fh-012_001_textline0_word1" HPOS="1272" VPOS="1159" HEIGHT="91" WIDTH="94" CONTENT="N." WC="0.8600"/>
+                        <String ID="kb-fh-012_001_textline0_word2" HPOS="1366" VPOS="1159" HEIGHT="91" WIDTH="95" CONTENT="12" WC="0.7656"/>
+                        </TextLine>
+                    <TextLine ID="kb-fh-012_001_textline1" HPOS="1156" VPOS="1420" HEIGHT="79" WIDTH="211">
                         <Shape>
                             <Polygon POINTS="1156,1420 1156,1496 1168,1499 1357,1499 1367,1493 1367,1442 1354,1433 1288,1433 1285,1430 1250,1430 1244,1423 1222,1420"/>
                         </Shape>
-                        <String ID="kb-fh-012_001_textline1_word0"  HPOS="1156" VPOS="1420" HEIGHT="79" WIDTH="211" CONTENT="Saknas" />
-                    </TextLine>
+                        <String ID="kb-fh-012_001_textline1_word0" HPOS="1156" VPOS="1420" HEIGHT="79" WIDTH="211" CONTENT="Saknas" WC="0.9866"/>
+                        </TextLine>
                 </TextBlock>
             </PrintSpace>
         </Page>

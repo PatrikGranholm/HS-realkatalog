@@ -73,10 +73,11 @@ def test_read_alto():
     page = alto.read(SOURCE / "fa-001_001.xml")
     assert (page.width, page.height) == (3024, 4032)
     first = page.lines[0]
-    assert first.text == "T. a. 1."
+    assert first.text == "F. a. I."
     assert len(first.words) == 3 and first.polygon
     assert page.software == "htrflow 0.2.6"
     assert "Riksarkivet/trocr-base-handwritten-hist-swe-2" in page.models
+    assert "Riksarkivet/swedish-lion-trocr-large-handwritten-char" in page.models
     # the plain text written next to the ALTO has the same lines
     txt = (SOURCE / "fa-001_001.txt").read_text().splitlines()
     assert [l.text for l in page.lines] == txt

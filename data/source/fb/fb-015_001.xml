@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-4.xsd">
     <Description>
         <MeasurementUnit>pixel</MeasurementUnit>
@@ -32,40 +32,50 @@
                 processor_version: aa79fcb1850bf3155ebc442570d6c6bfc0ac8100
             </processingStepSettings>
         </Processing>
+        <Processing ID="step3">
+            <processingStepDescription>LionLines</processingStepDescription>
+            <processingStepSettings>
+                model: Riksarkivet/swedish-lion-trocr-large-handwritten-char
+                model_version: 211e6b9c155ff7744e5d189901543a6a78a34938
+                decoding: greedy
+                lines: 2 read, 0 kept from HTRflow
+            </processingStepSettings>
+        </Processing>
     </Description>
     <ReadingOrder>
         <OrderedGroup ID="ro">
-            <ElementRef ID="ro_kb-fb-015_001_textline0" REF="kb-fb-015_001_textline0" />
-            <ElementRef ID="ro_kb-fb-015_001_textline1" REF="kb-fb-015_001_textline1" />
+            <ElementRef ID="ro_kb-fb-015_001_textline0" REF="kb-fb-015_001_textline0"/>
+            <ElementRef ID="ro_kb-fb-015_001_textline1" REF="kb-fb-015_001_textline1"/>
         </OrderedGroup>
     </ReadingOrder>
     <Layout>
         <Page WIDTH="3024" HEIGHT="4032" PC="0.9018" PHYSICAL_IMG_NR="0" ID="_kb-fb-015_001">
-            <TopMargin />
-            <LeftMargin />
-            <RightMargin />
-            <BottomMargin />
+            <TopMargin/>
+            <LeftMargin/>
+            <RightMargin/>
+            <BottomMargin/>
             <PrintSpace>
                 
                 <TextBlock ID="kb-fb-015_001" HPOS="0" VPOS="0" HEIGHT="4032" WIDTH="3024" CS="false">
                     <Shape>
                         <Polygon POINTS="0,0 3024,0 3024,4032 0,4032"/>
                     </Shape>
-                    <TextLine ID="kb-fb-015_001_textline0"  HPOS="752" VPOS="960" HEIGHT="252" WIDTH="221">
+                    <TextLine ID="kb-fb-015_001_textline0" HPOS="752" VPOS="960" HEIGHT="252" WIDTH="221">
                         <Shape>
                             <Polygon POINTS="752,960 752,1206 856,1212 967,1190 973,1178 973,960"/>
                         </Shape>
-                        <String ID="kb-fb-015_001_textline0_word0"  HPOS="752" VPOS="960" HEIGHT="252" WIDTH="221" CONTENT="§.15." />
-                    </TextLine>
-                    <TextLine ID="kb-fb-015_001_textline1"  HPOS="891" VPOS="1099" HEIGHT="315" WIDTH="1417">
+                        <String ID="kb-fb-015_001_textline0_word0" HPOS="752" VPOS="960" HEIGHT="252" WIDTH="88" CONTENT="T." WC="0.7787"/>
+                        <String ID="kb-fb-015_001_textline0_word1" HPOS="840" VPOS="960" HEIGHT="252" WIDTH="133" CONTENT="15." WC="0.9817"/>
+                        </TextLine>
+                    <TextLine ID="kb-fb-015_001_textline1" HPOS="891" VPOS="1099" HEIGHT="315" WIDTH="1417">
                         <Shape>
                             <Polygon POINTS="891,1219 891,1357 1020,1360 1212,1414 1354,1386 2242,1414 2308,1363 2308,1225 2142,1121 1984,1149 1719,1134 1691,1171 1524,1178 1540,1212 1493,1215 1395,1140 1247,1099 1089,1099 1001,1130 960,1193"/>
                         </Shape>
-                        <String ID="kb-fb-015_001_textline1_word0"  HPOS="891" VPOS="1099" HEIGHT="315" WIDTH="649" CONTENT="Beskrifning" />
-                        <String ID="kb-fb-015_001_textline1_word1"  HPOS="1540" VPOS="1099" HEIGHT="315" WIDTH="177" CONTENT="om" />
-                        <String ID="kb-fb-015_001_textline1_word2"  HPOS="1717" VPOS="1099" HEIGHT="315" WIDTH="413" CONTENT="Sigtuna" />
-                        <String ID="kb-fb-015_001_textline1_word3"  HPOS="2130" VPOS="1099" HEIGHT="315" WIDTH="178" CONTENT="4to" />
-                    </TextLine>
+                        <String ID="kb-fb-015_001_textline1_word0" HPOS="891" VPOS="1099" HEIGHT="315" WIDTH="678" CONTENT="Beskrifning" WC="0.9991"/>
+                        <String ID="kb-fb-015_001_textline1_word1" HPOS="1569" VPOS="1099" HEIGHT="315" WIDTH="123" CONTENT="om" WC="0.9998"/>
+                        <String ID="kb-fb-015_001_textline1_word2" HPOS="1692" VPOS="1099" HEIGHT="315" WIDTH="431" CONTENT="Sigtuna" WC="0.9975"/>
+                        <String ID="kb-fb-015_001_textline1_word3" HPOS="2123" VPOS="1099" HEIGHT="315" WIDTH="185" CONTENT="4to" WC="0.8669"/>
+                        </TextLine>
                 </TextBlock>
             </PrintSpace>
         </Page>

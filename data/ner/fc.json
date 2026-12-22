@@ -3,48 +3,62 @@
 "ents": [
 [
 "PER",
-"Rhezelii Jonæ Hagvini Riselii",
-0.948,
-7,
-36
+"Rhezelii Jonæ Haqvini Riselii",
+0.942,
+8,
+37
 ],
 [
 "PER",
-"Riselius",
-0.995,
-218,
-226
+"Riselius Ao",
+0.844,
+217,
+228
 ],
 [
 "LOC",
 "Småland",
 0.999,
-291,
-298
+289,
+296
 ],
 [
 "LOC",
 "Öland",
 0.999,
-303,
-308
+301,
+306
+],
+[
+"WRK",
+"Läkiarebok",
+0.995,
+324,
+334
 ],
 [
 "PER",
 "Nils Trolle",
 1.0,
-422,
-433
+420,
+431
 ],
 [
 "PER",
-"Maria Himmirckis Räyswinna Hampna Rätten",
-0.892,
-605,
-645
+"Glätz Maria Himmirckis",
+0.944,
+599,
+621
+],
+[
+"PER",
+"Hampna",
+0.887,
+634,
+640
 ]
 ],
-"sha": "f9da5b332f3e"
+"sha": "87e226b6e58d"
 },
 "fc-002_001": {
 "ents": [
@@ -70,10 +84,17 @@
 267
 ]
 ],
-"sha": "01e448a947ad"
+"sha": "ca70060320bc"
 },
 "fc-003_001": {
 "ents": [
+[
+"WRK",
+"Runica",
+0.825,
+41,
+47
+],
 [
 "LOC",
 "Ölands",
@@ -84,150 +105,89 @@
 [
 "LOC",
 "Borgeholm",
-0.994,
+0.992,
 335,
 344
 ],
 [
 "LOC",
 "Ölands",
-0.991,
+0.996,
 402,
 408
 ],
 [
+"LOC",
+"Pesnäs",
+0.913,
+583,
+589
+],
+[
 "PER",
-"Calmar Stad",
-0.6,
-675,
-686
+"Jungfrugers",
+0.945,
+639,
+650
+],
+[
+"WRK",
+"Propugnacula Ölandica",
+0.812,
+762,
+783
 ],
 [
 "LOC",
 "Upsala",
-0.951,
-791,
-797
+0.992,
+795,
+801
 ]
 ],
-"sha": "146131dad992"
+"sha": "50a76b4946e0"
 },
 "fc-004_001": {
 "ents": [
 [
 "PER",
-"M Rhezelius",
-0.861,
+"Rhezelius",
+0.98,
 27,
-38
+36
 ],
 [
-"LOC",
-"Kungl",
-0.539,
-264,
-269
-],
-[
-"LOC",
-"Biblioteket",
-0.988,
-271,
-282
-],
-[
-"PER",
-"Sven",
-0.991,
-324,
-328
+"WRK",
+"Piblioteket",
+0.792,
+268,
+279
 ]
 ],
-"sha": "7c6c31b002f9"
+"sha": "a5488796ae28"
 },
 "fc-004_002": {
 "ents": [
 [
 "PER",
 "Rhezelius",
-0.991,
-64,
-73
+0.998,
+65,
+74
 ],
 [
 "PER",
-"Jonas Haguni Tobula",
-0.997,
-75,
-94
+"Jonas Haquini Tabula",
+0.983,
+76,
+96
 ],
 [
 "WRK",
-"Vapnebok",
-0.935,
-177,
-185
-],
-[
-"TME",
-"år 1780",
-0.998,
-341,
-348
-],
-[
-"ORG",
-"Riksarkivet",
-0.992,
-354,
-365
-],
-[
-"LOC",
-"Upsala",
-0.997,
-400,
-406
-],
-[
-"LOC",
-"Biblioteket",
-0.992,
-425,
-436
-],
-[
-"MSR",
-"andra gången",
-0.968,
-456,
-468
-],
-[
-"TME",
-"Maj 1859",
-0.981,
-558,
-566
-]
-],
-"sha": "6cbed52485d2"
-},
-"fc-004a_001": {
-"ents": [
-[
-"PER",
-"Rhezelius",
-0.995,
-68,
-77
-],
-[
-"PER",
-"Jonas Haguini",
-1.0,
-79,
-92
+"Antiqvitetsarkivet",
+0.865,
+289,
+307
 ],
 [
 "TME",
@@ -239,40 +199,122 @@
 [
 "ORG",
 "Riksarkivet",
-0.995,
+0.977,
 358,
 369
 ],
 [
 "LOC",
 "Upsala bibliotek",
-0.945,
+0.949,
 404,
 420
 ],
 [
 "LOC",
 "Biblioteket",
-0.986,
+0.985,
 429,
 440
 ],
 [
 "MSR",
-"för andra gången",
-0.824,
-456,
+"andra gången",
+0.848,
+460,
 472
+],
+[
+"PER",
+"J J J J J",
+0.856,
+491,
+500
 ],
 [
 "TME",
 "Maj 1859",
-0.963,
-560,
-568
+0.675,
+573,
+581
 ]
 ],
-"sha": "cf00593b5dfd"
+"sha": "49248ab75df9"
+},
+"fc-004a_001": {
+"ents": [
+[
+"PER",
+"Rhezelius",
+0.997,
+68,
+77
+],
+[
+"PER",
+"Jonas Haquini Tabula",
+0.966,
+79,
+99
+],
+[
+"WRK",
+"Vapnebok",
+0.876,
+183,
+191
+],
+[
+"WRK",
+"Antiqvitetsarkivet",
+0.852,
+293,
+311
+],
+[
+"TME",
+"år 1780",
+0.999,
+349,
+356
+],
+[
+"ORG",
+"Riksarkivet",
+0.994,
+362,
+373
+],
+[
+"LOC",
+"Upsala bibliotek",
+0.923,
+408,
+424
+],
+[
+"LOC",
+"Biblioteket",
+0.984,
+433,
+444
+],
+[
+"MSR",
+"andra gången",
+0.805,
+464,
+476
+],
+[
+"TME",
+"Maj 1859",
+0.854,
+565,
+573
+]
+],
+"sha": "c7b48171281e"
 },
 "fc-005_001": {
 "ents": [
@@ -332,41 +374,27 @@
 "ents": [
 [
 "LOC",
-"Småland",
+"Småland Öland",
 0.999,
 0,
-7
-],
-[
-"LOC",
-"Åland",
-0.999,
-9,
-14
+13
 ],
 [
 "PER",
-"Jonas Haquini Rhereliu",
-0.994,
-25,
-47
+"Jonas Haquini Rhezelii",
+0.999,
+23,
+45
 ],
 [
 "WRK",
-"Monumenta Runica",
-0.891,
-60,
+"Runica",
+0.892,
+70,
 76
-],
-[
-"PER",
-"Norchers",
-0.992,
-315,
-323
 ]
 ],
-"sha": "028474996357"
+"sha": "97d4c4665403"
 },
 "fc-006_001": {
 "ents": [
@@ -447,72 +475,121 @@
 "ents": [
 [
 "PER",
-"Lan",
-0.863,
+"Jon",
+0.999,
 0,
 3
 ],
 [
+"PER",
+"Requini",
+0.965,
+5,
+12
+],
+[
+"PER",
+"Aron",
+0.999,
+62,
+66
+],
+[
+"WRK",
+"Stenbook",
+0.942,
+98,
+106
+],
+[
+"PER",
+"Oskar Lunders",
+0.999,
+111,
+124
+],
+[
+"ORG",
+"Oplands Cornuinnes förenings",
+0.95,
+156,
+184
+],
+[
 "TME",
-"oktober 19596",
-0.995,
-411,
-424
+"Mars 1957",
+0.982,
+296,
+305
+],
+[
+"TME",
+"oktober 1956",
+0.998,
+366,
+378
+],
+[
+"ORG",
+"Vitterbetsakademien",
+0.998,
+394,
+413
 ],
 [
 "PER",
 "Sven Linman",
 0.999,
-500,
-511
+453,
+464
 ],
 [
 "TME",
 "omedelbart",
 0.999,
-578,
-588
+532,
+542
 ]
 ],
-"sha": "1d3f17cdcc95"
+"sha": "4c32f2026c37"
 },
 "fc-007_001": {
 "ents": [
 [
 "PER",
-"Thegelius",
-0.998,
-52,
-61
+"Rhegelius",
+0.982,
+54,
+63
 ]
 ],
-"sha": "e04322464ffa"
+"sha": "e57ace23a32c"
 },
 "fc-008_001": {
 "ents": [
 [
-"LOC",
-"Uppland",
-0.998,
-78,
-85
+"PER",
+"H",
+0.997,
+100,
+101
 ],
 [
 "PER",
-"Rhegelius Laqueret",
-0.984,
-105,
-123
+"Rhezelius",
+0.999,
+103,
+112
 ],
 [
-"WRK",
-"Peringskölds Monmenta",
-0.765,
-141,
+"PER",
+"Mommenta",
+0.754,
+154,
 162
 ]
 ],
-"sha": "db0430c1d774"
+"sha": "d9ec346e5260"
 },
 "fc-009_001": {
 "ents": [
@@ -580,47 +657,54 @@
 [
 "PER",
 "Rhegelius",
-0.945,
+0.998,
 63,
 72
 ],
 [
 "PER",
+"J",
+0.678,
+74,
+75
+],
+[
+"PER",
+"H",
+0.917,
+77,
+78
+],
+[
+"PER",
 "Uplands",
-0.925,
+0.881,
 152,
 159
 ],
 [
 "PER",
-"Närcher",
-0.982,
-213,
-220
+"Nescher",
+0.995,
+216,
+223
 ],
 [
 "TME",
 "den 1 maj 1775",
-0.998,
-258,
-272
+0.991,
+263,
+277
 ],
 [
 "LOC",
 "Kungl biblioteket",
-0.991,
+0.992,
 384,
 401
-],
-[
-"PER",
-"Sven UllH",
-0.999,
-441,
-450
 ]
 ],
-"sha": "8c2b496d5ef7"
+"sha": "534a32e0d901"
 },
 "fc_001": {
 "ents": [
