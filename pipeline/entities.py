@@ -92,8 +92,30 @@ def latin_stem(word: str) -> str:
 SAME_FORENAME = {"ola": "olof", "olav": "olof", "olaf": "olof"}
 
 
-def entities(ner: dict, label: str) -> list[str]:
-    return [e[1] for e in ner.get("ents", []) if e[0] == label and e[2] >= MIN_SCORE]
+# a name as written, with where it starts and ends in the leaf's running text
+Mention = tuple[str, int, int]
+# each leaf's names, one form each, in order of first mention, with where they stand
+Mentions = dict[str, dict[str, list[tuple[int, int]]]]
+
+
+def entities(ner: dict, label: str) -> list[Mention]:
+    return [(e[1], e[3], e[4]) for e in ner.get("ents", []) if e[0] == label and e[2] >= MIN_SCORE]
+
+
+def where(mention: Mention, words: list[str]) -> tuple[int, int]:
+    """Where some of a mention's words stand: "Rudbeck" in "Rudbeck Atland". The
+    whole mention, if its text is not the leaf's letter for letter."""
+    text, start, end = mention
+    if len(text) != end - start:
+        return start, end
+    first, pos = None, 0
+    for w in words:
+        i = text.find(w, pos)
+        if i < 0:
+            return start, end
+        first = i if first is None else first
+        pos = i + len(w)
+    return (start, end) if first is None else (start + first, start + pos)
 
 
 # ---------- persons ----------
@@ -145,9 +167,9 @@ class Persons:
         return " ".join(fold(w) for w in surname.split())
 
 
-def person_texts(ner: dict) -> list[str]:
+def person_mentions(ner: dict) -> list[Mention]:
     """The PER entities, two persons written together split: "Elias Brenner & Johan Leitz"."""
-    return [p for t in entities(ner, "PER") for p in re.split(r"\s+(?:&|och)\s+", t)]
+    return [(p, *where(m, [p])) for m in entities(ner, "PER") for p in re.split(r"\s+(?:&|och)\s+", m[0])]
 
 
 def forename_words(texts: list[str]) -> set[str]:
@@ -172,17 +194,22 @@ COMMON_FORENAMES = {"johan", "iohanes", "iohanis", "iohan", "ioh", "karl", "kar"
 
 def resolve_persons(leaves: dict[str, dict]) -> dict[str, list[str]]:
     """Each leaf's persons, one form each, in order of first mention."""
+    return {leaf: list(names) for leaf, names in locate_persons(leaves).items()}
+
+
+def locate_persons(leaves: dict[str, dict]) -> Mentions:
+    """Each leaf's persons, and where in its text they are named."""
     forenames = set(COMMON_FORENAMES)
-    forenames |= forename_words([t for ner in leaves.values() for t in person_texts(ner)])
+    forenames |= forename_words([t for ner in leaves.values() for t, _, _ in person_mentions(ner)])
     p = Persons(forenames)
 
     # names on the leaves, as (surname key, forenames) with their written words
-    found: dict[str, list[tuple[str, tuple[str, ...], tuple[str, ...], list[str]]]] = {}
+    found: dict[str, list[tuple[str, tuple[str, ...], tuple[str, ...], list[str], tuple[int, int]]]] = {}
     surname_forms: dict[str, Counter[str]] = defaultdict(Counter)
     for leaf, ner in leaves.items():
         out = []
-        for t in person_texts(ner):
-            words = name_words(t)
+        for m in person_mentions(ner):
+            words = name_words(m[0])
             parts = p.split(words) if words else None
             if not parts:
                 continue
@@ -192,7 +219,7 @@ def resolve_persons(leaves: dict[str, dict]) -> dict[str, list[str]]:
                 continue
             initials = tuple(w[0] for w in fore if is_initial(w))
             full = tuple(latin_stem(w) for w in fore if not is_initial(w))
-            out.append((key, full, initials, [*fore, *particles, surname]))
+            out.append((key, full, initials, [*fore, *particles, surname], where(m, words)))
             surname_forms[key][surname] += 1
         found[leaf] = out
 
@@ -211,7 +238,7 @@ def resolve_persons(leaves: dict[str, dict]) -> dict[str, list[str]]:
     # the persons of each surname that have forenames, by their forename keys
     full_forms: dict[tuple[str, tuple[str, ...]], Counter[str]] = defaultdict(Counter)
     for out in found.values():
-        for key, full, _, words in out:
+        for key, full, _, words, _ in out:
             if full:
                 full_forms[(canon[key], full)][" ".join(w for w in words[:-1])] += 1
     by_surname: dict[str, list[tuple[str, ...]]] = defaultdict(list)
@@ -244,13 +271,12 @@ def resolve_persons(leaves: dict[str, dict]) -> dict[str, list[str]]:
 
     result = {}
     for leaf, out in found.items():
-        names: list[str] = []
-        for key, full, initials, _ in out:
+        names: dict[str, list[tuple[int, int]]] = {}
+        for key, full, initials, _, span in out:
             k, f = person(canon[key], full, initials)
             n = label(k, f, () if f else initials)
             n = ALIASES.get(n, n)
-            if n not in names:
-                names.append(n)
+            names.setdefault(n, []).append(span)
         result[leaf] = names
     return result
 
@@ -272,16 +298,21 @@ def place_parts(text: str) -> list[str]:
 
 def resolve_places(leaves: dict[str, dict]) -> dict[str, list[str]]:
     """Each leaf's places, one form each, in order of first mention."""
-    found = {leaf: [p for t in entities(ner, "LOC") for p in place_parts(t)] for leaf, ner in leaves.items()}
-    forms: Counter[str] = Counter(p for ps in found.values() for p in ps)
+    return {leaf: list(names) for leaf, names in locate_places(leaves).items()}
+
+
+def locate_places(leaves: dict[str, dict]) -> Mentions:
+    """Each leaf's places, and where in its text they are named."""
+    found = {leaf: [(p, m) for m in entities(ner, "LOC") for p in place_parts(m[0])] for leaf, ner in leaves.items()}
+    forms: Counter[str] = Counter(p for ps in found.values() for p, _ in ps)
     key = lambda p: " ".join(fold(w) for w in MODERN.get(p, p).split())
     keys = {key(p) for p in forms}
     # two places in one entity, each known alone: "Öland Gotland", "Östergöland Småland"
     def split(p: str) -> list[str]:
         ws = p.split()
         return ws if len(ws) == 2 and all(key(w) in keys for w in ws) else [p]
-    found = {leaf: [q for p in ps for q in split(p)] for leaf, ps in found.items()}
-    forms = Counter(p for ps in found.values() for p in ps)
+    found = {leaf: [(q, where(m, q.split())) for p, m in ps for q in split(p)] for leaf, ps in found.items()}
+    forms = Counter(p for ps in found.values() for p, _ in ps)
     # a genitive goes with the place: Sveriges, Ölands, Linköpings -> Sverige, Öland, Linköping
     keys = {key(p) for p in forms}
     canon = lambda p: key(p)[:-1] if key(p).endswith("s") and key(p)[:-1] in keys else key(p)
@@ -300,10 +331,8 @@ def resolve_places(leaves: dict[str, dict]) -> dict[str, list[str]]:
     names = {k: name(k) for k in groups}
     result = {}
     for leaf, ps in found.items():
-        out: list[str] = []
-        for p in ps:
-            n = names[canon(p)]
-            if n not in out:
-                out.append(n)
+        out: dict[str, list[tuple[int, int]]] = {}
+        for p, span in ps:
+            out.setdefault(names[canon(p)], []).append(span)
         result[leaf] = out
     return result

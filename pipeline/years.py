@@ -84,10 +84,11 @@ def history(text: str, start: int) -> bool:
     return bool(HISTORY_RE.search(before))
 
 
-def years(text: str) -> list[list[int]]:
-    """Merged [start, end] intervals of the years the material is from."""
+def year_mentions(text: str) -> list[tuple[int, int, int, int]]:
+    """The years the material is from as written, in order of time: (first year,
+    last year, start, end), the last two where it stands in the text."""
     text = ACCESSION_RE.sub(lambda m: " " * len(m[0]), text)
-    spans: list[list[int]] = []
+    spans: list[tuple[int, int, int, int]] = []
     taken = [False] * len(text)
 
     def add(m: re.Match, a: int, b: int, start: int | None = None) -> None:
@@ -104,7 +105,7 @@ def years(text: str) -> list[list[int]]:
         if a > LATEST or history(text, start):
             return
         if FIRST <= a <= b <= LAST and b - a <= 200:
-            spans.append([a, b])
+            spans.append((a, b, start, m.end()))
 
     for m in TAL_RE.finditer(text):
         if span := tal_span(m[1], m[2]):
@@ -117,9 +118,13 @@ def years(text: str) -> list[list[int]]:
     for m in YEAR_RE.finditer(text):
         add(m, int(m[1]), int(m[1]))
 
-    spans.sort()
+    return sorted(spans)
+
+
+def years(text: str) -> list[list[int]]:
+    """Merged [start, end] intervals of the years the material is from."""
     merged: list[list[int]] = []
-    for a, b in spans:
+    for a, b, _, _ in year_mentions(text):
         if merged and a <= merged[-1][1] + 1:
             merged[-1][1] = max(merged[-1][1], b)
         else:

@@ -1,7 +1,7 @@
 import "./style.css";
 import type MiniSearch from "minisearch";
 import {
-  type Catalog, type Leaf, type Script, type SearchDoc, type Series, type Volume,
+  type Catalog, type Leaf, type Script, type SearchDoc, type Series, type Span, type Volume,
   htrUrl, imageUrl, loadCatalog, loadLeaf, loadLeaves, loadSearchDocs, seriesOf, thumbUrl,
 } from "./data";
 import { type Hit, buildIndex, fold, matcher, queryTerms, search } from "./search";
@@ -38,13 +38,25 @@ const SCRIPTS: Record<Script, string> = { hw: "Handskrivet", typed: "Maskinskriv
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/** Escape text and wrap the words that match in <mark>. */
-function highlight(text: string, match: ((w: string) => boolean) | null): string {
-  if (!match) return esc(text);
-  return text
-    .split(/([\p{L}\p{N}]+)/u)
-    .map((part, i) => (i % 2 && match(part) ? `<mark>${esc(part)}</mark>` : esc(part)))
-    .join("");
+type Match = ((w: string) => boolean) | null;
+type Range = [number, number]; // characters of a text
+
+/** Escape text and wrap in <mark> the words that match and the ranges given. */
+function highlight(text: string, match: Match, ranges: Range[] = []): string {
+  const all = [...ranges];
+  if (match) for (const m of text.matchAll(/[\p{L}\p{N}]+/gu)) if (match(m[0])) all.push([m.index, m.index + m[0].length]);
+  all.sort((a, b) => a[0] - b[0]);
+  let out = "";
+  let done = 0;
+  for (let i = 0; i < all.length; i++) {
+    const from = all[i][0];
+    let to = all[i][1];
+    // a word found both ways, or within a name, is marked once
+    while (i + 1 < all.length && all[i + 1][0] <= to) to = Math.max(to, all[++i][1]);
+    out += `${esc(text.slice(done, from))}<mark>${esc(text.slice(from, to))}</mark>`;
+    done = to;
+  }
+  return out + esc(text.slice(done));
 }
 
 const seriesById = (id: string) => catalog.series.find((s) => s.id === id);
@@ -189,6 +201,29 @@ const byYears = (r: Route): Keep => (x) => {
 };
 const yearLabel = (r: Route) =>
   r.from && r.to ? ` · ${r.from}–${r.to}` : r.from ? ` · från ${r.from}` : r.to ? ` · till och med ${r.to}` : "";
+/** Where the leaf names the persons, places and years filtered by: ranges by line. */
+function filterMarks(leaf: Leaf, r: Route): Map<number, Range[]> {
+  const { persons, places, years } = leaf.marks;
+  const inTime = (a: number, b: number) =>
+    r.century.some((c) => a <= Number(c) + 99 && b >= Number(c)) ||
+    (Boolean(r.from || r.to) && a <= (r.to ?? 9999) && b >= (r.from ?? 0));
+  const spans: Span[] = [
+    ...r.person.flatMap((v) => persons[v] ?? []),
+    ...r.place.flatMap((v) => places[v] ?? []),
+    ...years.flatMap(([a, b, at]) => (inTime(a, b) ? at : [])),
+  ];
+  const out = new Map<number, Range[]>();
+  for (const [i, from, to] of spans) out.set(i, [...(out.get(i) ?? []), [from, to]]);
+  return out;
+}
+/** The same names and years in a title or author, which are put together from the lines. */
+function rangesIn(text: string, leaf: Leaf, marks: Map<number, Range[]>): Range[] {
+  const written = new Set([...marks].flatMap(([i, rs]) => rs.map(([from, to]) => leaf.lines[i][4].slice(from, to))));
+  return [...written].flatMap((w) => {
+    const word = new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "gu");
+    return [...text.matchAll(word)].map((m): Range => [m.index, m.index + w.length]);
+  });
+}
 type Filter = "signum" | "person" | "place" | "century" | "years" | "link" | "script";
 const FILTERS: Record<Filter, (r: Route) => Keep> = {
   signum: bySignum, person: byPerson, place: byPlace, century: byCentury, years: byYears, link: byLink, script: byScript,
@@ -789,32 +824,38 @@ function headerItem(s: Series, leaf: Leaf | undefined, r: Route): string {
     </span></a></li>`;
 }
 
-/** The lines of a leaf with a hit, for the result snippet; not those already
- * shown as the title or the shelfmark line. */
-function snippet(leaf: Leaf, match: (w: string) => boolean): string {
+/** Two lines of a leaf with a hit, for the result snippet; not those already
+ * shown as the title or the shelfmark line. With both a search and filters,
+ * one line for each when there are. */
+function snippet(leaf: Leaf, match: Match, marks: Map<number, Range[]>): string {
   const shown = fold(`${leaf.author ?? ""} ${leaf.title ?? ""}`);
   const lines = leaf.lines
-    .filter((_, i) => i !== leaf.headingLine)
-    .map((l) => l[4].replace(/(?:¬|(?<=\p{L})-)$/u, ""))
-    .filter((t) => !shown.includes(fold(t)))
-    .filter((t) => t.split(/[^\p{L}\p{N}]+/u).some((w) => w && match(w)));
-  return lines.slice(0, 2).map((t) => highlight(t, match)).join(" … ");
+    .map((l, i) => ({ i, text: l[4].replace(/(?:¬|(?<=\p{L})-)$/u, "") }))
+    .filter(({ i, text }) => i !== leaf.headingLine && !shown.includes(fold(text)));
+  const found = match ? lines.filter(({ text }) => text.split(/[^\p{L}\p{N}]+/u).some((w) => w && match(w))) : [];
+  const marked = lines.filter(({ i }) => marks.has(i));
+  return [...new Set([...found.slice(0, 1), ...marked.slice(0, 1), ...found, ...marked])]
+    .slice(0, 2)
+    .sort((a, b) => a.i - b.i)
+    .map(({ i, text }) => highlight(text, match, marks.get(i)))
+    .join(" … ");
 }
 
 function leafItem(leaf: Leaf, hit: Hit, r: Route): string {
-  const match = matcher(hit.terms, queryTerms(r.q));
+  const match = r.q.trim() ? matcher(hit.terms, queryTerms(r.q)) : null;
+  const marks = filterMarks(leaf, r);
   const v = volumeById(leaf.volume);
   const s = seriesById(leaf.series);
   const n = leaf.leafCount > 1 ? ` · blad ${leaf.pos} av ${leaf.leafCount}` : "";
   const where = (v ? `${esc(v.signum)}${n}` : `${esc(leaf.signum)} ${esc(s?.range ?? "")} · titelblad${n}`) + labelText(leaf);
-  const snip = r.q.trim() ? snippet(leaf, match) : "";
+  const snip = snippet(leaf, match, marks);
   const title = leaf.title ?? (v ? v.signum : s?.title) ?? leaf.signum;
   return `<li><a class="${ROW}" href="${hashFor({ ...r, leaf: leaf.id })}" data-leaves="${leaf.id}"${current(r.leaf === leaf.id)}>
     ${thumbImg(leaf)}
     <span class="flex min-w-0 flex-col gap-1">
       <span class="text-2xs text-subtle">${where}</span>
-      <span class="leading-snug font-medium group-hover/result:underline">${highlight(title, match)}</span>
-      ${leaf.author ? `<span class="text-xs font-medium">${highlight(leaf.author, match)}</span>` : ""}
+      <span class="leading-snug font-medium group-hover/result:underline">${highlight(title, match, rangesIn(title, leaf, marks))}</span>
+      ${leaf.author ? `<span class="text-xs font-medium">${highlight(leaf.author, match, rangesIn(leaf.author, leaf, marks))}</span>` : ""}
       ${snip ? `<span class="line-clamp-2 text-sm text-subtle group-data-leaf/layout:hidden">${snip}</span>` : ""}
       ${leaf.script ? `<span class="flex">${scriptTag(leaf.script)}</span>` : ""}
     </span></a></li>`;
@@ -891,15 +932,21 @@ async function renderList(r: Route): Promise<void> {
 
 // ---------- leaf view ----------
 
-/** Which words to mark: "line:word" indices of words matching the search. */
-function wordHits(leaf: Leaf, match: ((w: string) => boolean) | null): Set<string> {
+/** Which words to mark: "line:word" indices of words matching the search or the filters. */
+function wordHits(leaf: Leaf, match: Match, marks: Map<number, Range[]>): Set<string> {
   const out = new Set<string>();
-  if (!match) return out;
-  leaf.lines.forEach((l, i) =>
+  leaf.lines.forEach((l, i) => {
+    let from = 0;
     l[4].split(" ").forEach((w, j) => {
-      if (w.split(/[^\p{L}\p{N}]+/u).some((p) => p && match(p))) out.add(`${i}:${j}`);
-    }),
-  );
+      const to = from + w.length;
+      if (
+        (match && w.split(/[^\p{L}\p{N}]+/u).some((p) => p && match(p))) ||
+        marks.get(i)?.some(([a, b]) => a < to && b > from)
+      )
+        out.add(`${i}:${j}`);
+      from = to + 1;
+    });
+  });
   return out;
 }
 
@@ -927,11 +974,12 @@ async function renderLeaf(r: Route): Promise<void> {
   const own = volumeById(leaf.volume);
 
   // search hits on this leaf: the terms MiniSearch matched, and the query's own
-  let match: ((w: string) => boolean) | null = null;
+  let match: Match = null;
   if (r.q.trim()) {
     const hit = index ? search(index, r.q, !r.exact, (h) => h.id === leaf.id, leafTexts)[0] : undefined;
     match = matcher(hit?.terms ?? [], queryTerms(r.q));
   }
+  const marks = filterMarks(leaf, r);
 
   // previous and next leaf in the series, in shelfmark order
   const i = leaves.indexOf(leaf);
@@ -955,7 +1003,7 @@ async function renderLeaf(r: Route): Promise<void> {
       : "";
   const n = group.length > 1 ? ` · blad ${group.indexOf(leaf.id) + 1} av ${group.length}` : "";
   const where = (volume ? `${esc(volume.signum)}${n}` : `${esc(leaf.signum)} ${esc(series?.range ?? "")} · seriens titelblad${n}`) + labelText(leaf);
-  const heading = leaf.title && volume ? highlight(leaf.title, match) : volume ? esc(volume.signum) : esc(series?.title ?? `${leaf.signum} ${series?.range ?? ""}`);
+  const heading = leaf.title && volume ? highlight(leaf.title, match, rangesIn(leaf.title, leaf, marks)) : volume ? esc(volume.signum) : esc(series?.title ?? `${leaf.signum} ${series?.range ?? ""}`);
 
   // the volume's descriptions in manuscripta.se, as HS-nominalkatalog links a card's shelfmarks
   const described = own?.manuscripta?.length
@@ -971,7 +1019,7 @@ async function renderLeaf(r: Route): Promise<void> {
   const fields: [string, string | null | undefined][] = [
     ["Signum", own ? esc(own.signum) + (volume && volume !== own ? ` <span class="${NOTE}">(visas bland bladen till ${esc(volume.signum)})</span>` : "") + described : series ? `${esc(series.signum)} ${esc(series.range)}` : null],
     ["Serie", series ? `<a href="${hashFor({ signum: [seriesValue(series)] })}">${esc(series.signum)} ${esc(series.range)}</a>${series.title ? ` · ${esc(series.title)}` : ""}` : null],
-    ["Rubrik", leaf.author ? highlight(leaf.author, match) : null],
+    ["Rubrik", leaf.author ? highlight(leaf.author, match, rangesIn(leaf.author, leaf, marks)) : null],
     ["Personer", names(leaf.persons ?? [], (v) => ({ person: [v] }))],
     ["Orter", names(leaf.places ?? [], (v) => ({ place: [v] }))],
     ["Årtal", leaf.years?.length
@@ -1003,7 +1051,7 @@ async function renderLeaf(r: Route): Promise<void> {
         ${
           leaf.lines.length
             ? `<ol class="min-h-0 list-decimal overflow-y-auto overscroll-contain rounded-md border border-line bg-aside py-3 pr-3 pl-10 font-mono text-sm marker:text-2xs marker:text-subtle">${leaf.lines
-                .map((l, j) => `<li data-i="${j}" class="cursor-pointer rounded-sm px-1.5 py-0.5 hover:bg-glow data-focus:bg-glow${j === leaf.headingLine ? ` text-subtle" title="Signumraden` : ""}">${highlight(l[4], match)}</li>`)
+                .map((l, j) => `<li data-i="${j}" class="cursor-pointer rounded-sm px-1.5 py-0.5 hover:bg-glow data-focus:bg-glow${j === leaf.headingLine ? ` text-subtle" title="Signumraden` : ""}">${highlight(l[4], match, marks.get(j))}</li>`)
                 .join("")}</ol>`
             : `<p class="my-2 ${NOTE}">Ingen text hittades på bladet.</p>`
         }
@@ -1024,7 +1072,7 @@ async function renderLeaf(r: Route): Promise<void> {
 
   viewer?.destroy();
   viewer = new LeafViewer(leafEl.querySelector<HTMLElement>("#viewer")!);
-  viewer.show(leaf, wordHits(leaf, match));
+  viewer.show(leaf, wordHits(leaf, match, marks));
   viewer.outlines(showOutlines);
   const rows = [...leafEl.querySelectorAll<HTMLElement>("li[data-i]")];
   viewer.onLine = (j, click) => {

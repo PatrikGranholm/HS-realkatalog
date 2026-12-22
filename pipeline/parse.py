@@ -149,15 +149,43 @@ def read_fields(lines: list[str], num: int | None, typed: bool | None = None, nu
     return Fields(heading_line=heading, title=title, author=author)
 
 
-def join_text(lines: list[str]) -> str:
-    """Lines as running text, words broken with "¬" (or "-" after a letter) joined again."""
+def join_lines(lines: list[str]) -> tuple[str, list[tuple[int, int] | None]]:
+    """Lines as running text, words broken with "¬" (or "-" after a letter) joined
+    again; and where each character stands, as (line, character in the line),
+    or None for a space put between two lines."""
     out = ""
-    for line in lines:
+    at: list[tuple[int, int] | None] = []
+    for i, line in enumerate(lines):
+        lead = len(line) - len(line.lstrip())
         line = line.strip()
         if not line:
             continue
         if BREAK_RE.search(out):
-            out = BREAK_RE.sub("", out) + line
+            out = BREAK_RE.sub("", out)
+            at = at[:len(out)]
+        elif out:
+            out += " "
+            at.append(None)
+        out += line
+        at += [(i, lead + c) for c in range(len(line))]
+    out = BREAK_RE.sub("", out)
+    return out, at[:len(out)]
+
+
+def join_text(lines: list[str]) -> str:
+    return join_lines(lines)[0]
+
+
+def line_spans(at: list[tuple[int, int] | None], start: int, end: int) -> list[list[int]]:
+    """A stretch of the running text on its lines: [[line, from, to], ...], one
+    for each line it is on."""
+    spans: list[list[int]] = []
+    for place in at[start:end]:
+        if place is None:
+            continue
+        line, c = place
+        if spans and spans[-1][0] == line:
+            spans[-1][2] = c + 1
         else:
-            out = f"{out} {line}" if out else line
-    return BREAK_RE.sub("", out)
+            spans.append([line, c, c + 1])
+    return spans

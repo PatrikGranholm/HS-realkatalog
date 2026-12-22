@@ -27,6 +27,16 @@ export interface Volume {
 /** [x, y, w, h, text, polygon [x0, y0, x1, y1, ...], words [[x, w], ...]], in page pixels. */
 export type Line = [number, number, number, number, string, number[], [number, number][]];
 
+/** [line, from, to]: characters of a line. */
+export type Span = [number, number, number];
+
+/** Where the names and years to filter by stand in the leaf's lines. */
+export interface Marks {
+  persons: Record<string, Span[]>;
+  places: Record<string, Span[]>;
+  years: [number, number, Span[]][]; // first and last year, as each is written
+}
+
 export type Script = "hw" | "typed";
 
 export interface Leaf {
@@ -47,6 +57,7 @@ export interface Leaf {
   persons: string[]; // found by NER in the text, one form each: "Rudbeck, Olof"
   places: string[]; // "Uppsala"
   years: [number, number][]; // the years its material is from, out of the text
+  marks: Marks;
   htr: { software: string | null; models: string[] };
   lines: Line[];
 }

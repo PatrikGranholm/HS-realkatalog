@@ -5,7 +5,7 @@ import { iiifService, imageUrl } from "./data";
 const SVG = "http://www.w3.org/2000/svg";
 
 /** Deep-zoom viewer for a leaf, with the HTR lines drawn as polygons on one
- * SVG overlay in page pixels, and the words that match the search marked. */
+ * SVG overlay in page pixels, and the words that match the search or its filters marked. */
 export class LeafViewer {
   private osd: OpenSeadragon.Viewer;
   private svg: SVGSVGElement | null = null;
