@@ -189,7 +189,7 @@ COMMON_FORENAMES = {"johan", "iohanes", "iohanis", "iohan", "ioh", "karl", "kar"
                     "anders", "andreas", "olof", "olaus", "petrus", "peder", "magnus", "lars", "laurentius",
                     "gustaf", "iakob", "ian", "gunar", "daniel", "samuel", "martin", "matias", "mats", "per",
                     "anna", "maria", "birgita", "kristina", "elisabet", "margareta", "eva", "henrik", "fredrik",
-                    "anika", "laurent", "kristne"}
+                    "anika", "laurent", "kristne", "biörn"}
 
 
 def resolve_persons(leaves: dict[str, dict]) -> dict[str, list[str]]:
