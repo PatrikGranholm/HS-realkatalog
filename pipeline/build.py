@@ -38,11 +38,12 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 from . import alto
-from .entities import resolve_persons, resolve_places
+from .entities import Mentions, locate_persons, locate_places
 from .iiif import IIIF_BASE, IIIF_FOLDER
 from .manuscripta import Manuscripta, shelfmarks
-from .parse import join_text, parse_name, read_fields, signum
-from .years import years
+from .ner import sha
+from .parse import join_lines, join_text, line_spans, parse_name, read_fields, signum
+from .years import year_mentions, years
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "data" / "source"
@@ -86,19 +87,36 @@ def make_images(src: Path, series: str, stem: str, force: bool) -> tuple[int, in
     return upright
 
 
-def load_entities() -> tuple[dict[str, list[str]], dict[str, list[str]]]:
-    """Each leaf's persons and places, over all series at once, so that one
-    person has one form throughout."""
+def load_entities() -> tuple[Mentions, Mentions, dict[str, str]]:
+    """Each leaf's persons and places and where they are named, over all series
+    at once, so that one person has one form throughout; and the sha of the text
+    the positions are for."""
     ner = {}
     for f in sorted((ROOT / "data" / "ner").glob("*.json")):
         ner.update(json.loads(f.read_text()))
     if not ner:
         print("  no data/ner: no persons or places (run python -m pipeline.ner)", file=sys.stderr)
-    return resolve_persons(ner), resolve_places(ner)
+    return locate_persons(ner), locate_places(ner), {leaf: n.get("sha", "") for leaf, n in ner.items()}
+
+
+def find_marks(stem: str, texts: list[str], entities: tuple[Mentions, Mentions, dict[str, str]]) -> dict:
+    """Where the leaf's persons, places and years stand, as [line, from, to] with
+    characters of the line, for marking them when they are filtered by."""
+    text, at = join_lines(texts)
+    persons, places = entities[0].get(stem, {}), entities[1].get(stem, {})
+    if (persons or places) and entities[2].get(stem) != sha(text):
+        print(f"  warning {stem}: HTR changed since NER, names not marked (run python -m pipeline.ner)", file=sys.stderr)
+        persons = places = {}
+    lines = lambda names: {n: [s for a, b in spans for s in line_spans(at, a, b)] for n, spans in names.items()}
+    return {
+        "persons": lines(persons),
+        "places": lines(places),
+        "years": [[a, b, line_spans(at, start, end)] for a, b, start, end in year_mentions(text)],
+    }
 
 
 def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta: Manuscripta,
-                 entities: tuple[dict[str, list[str]], dict[str, list[str]]]) -> tuple[dict, list[dict], list[dict], list[dict]]:
+                 entities: tuple[Mentions, Mentions, dict[str, str]]) -> tuple[dict, list[dict], list[dict], list[dict]]:
     sid = cfg["id"]
     folder = SOURCE / sid
     classes = page_classes(folder)
@@ -136,9 +154,10 @@ def build_series(cfg: dict, local_images: bool, force_images: bool, manuscripta:
             "title": fields.title,
             "author": fields.author,
             "headingLine": fields.heading_line,
-            "persons": entities[0].get(xml.stem, []),
-            "places": entities[1].get(xml.stem, []),
+            "persons": list(entities[0].get(xml.stem, {})),
+            "places": list(entities[1].get(xml.stem, {})),
             "years": years(join_text(texts)),  # [[start, end], ...] the material is from
+            "marks": find_marks(xml.stem, texts, entities),
             "htr": {"software": page.software, "models": page.models},
             # [x, y, w, h, text, polygon (x0,y0,x1,y1,...), words [[x, w], ...]]
             "lines": [

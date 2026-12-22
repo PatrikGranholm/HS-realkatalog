@@ -1,4 +1,4 @@
-from pipeline.years import years
+from pipeline.years import year_mentions, years
 
 
 def test_years_ranges_centuries():
@@ -20,3 +20,9 @@ def test_history_years_left_out():
     assert years("Runstenar, 1670. Aflemnades år 1780 till Riksarkivet.") == [[1670, 1670]]
     assert years("Carl Gustafs dröm, å 1855") == []  # the HTR's 1655
     assert years("I 1630 skrefs") == [[1630, 1630]]
+
+
+def test_where_years_stand():
+    text = "Bref 1661-63, från 1500- och 1600-talen, 1662. Inköpt 1780."
+    assert [(a, b, text[i:j]) for a, b, i, j in year_mentions(text)] == [
+        (1500, 1699, "1500- och 1600-talen"), (1661, 1663, "1661-63"), (1662, 1662, "1662")]

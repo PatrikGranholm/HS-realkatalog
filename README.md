@@ -220,6 +220,11 @@ with the composite action in `.github/actions/build-site`.
   mostly the volume's description read as a title, come after the others; leaves without a
   title or a year come last.
   A series browsed alone sorts its volumes the same way, a volume by all its leaves' years.
+- **Highlighting**: the search's words, and the persons, places and years filtered by, are marked
+  in the hits, the transcription and on the image. The names and years are marked where the
+  pipeline found them (`marks` in `leaves/<series>.json`), so *Uppsala* marks `Upsala` too.
+  The positions are only for the text NER was run on: the build warns and leaves out a leaf's
+  names when its HTR has changed since.
 - **Browse** by series (a series chosen alone under Signum) and then by volume. A volume with several leaves has tabs for its
   leaves, and ← → step through the leaves of the series.
 - **Leaf view** opens as a third column beside the list. Hovering a transcription line

@@ -1,4 +1,4 @@
-from pipeline.entities import fold, latin_stem, name_words, place_parts, resolve_persons, resolve_places
+from pipeline.entities import fold, latin_stem, locate_persons, locate_places, name_words, place_parts, resolve_persons, resolve_places
 
 
 def leaves(**ents: list[tuple[str, str]]) -> dict:
@@ -49,3 +49,17 @@ def test_places():
     ))
     assert p["a"] == ["Uppsala", "Sverige"]
     assert p["b"] == ["Uppsala", "Kalmar", "Öland", "Gotland"]
+
+
+def test_where_names_stand():
+    text = "herr Olof Rudbeck och Elias Brenner i Upsala domkyrka, Öland Gotland. Rudbecks Atland. Öland, Gotland"
+    def ent(label, t, nth=0):
+        start = text.index(t, nth)
+        return [label, t, 0.99, start, start + len(t)]
+    ner = {"a": {"ents": [
+        ent("PER", "herr Olof Rudbeck och Elias Brenner"), ent("PER", "Rudbecks Atland"),
+        ent("LOC", "Upsala domkyrka"), ent("LOC", "Öland Gotland"), ent("LOC", "Öland", 80), ent("LOC", "Gotland", 80),
+    ]}, "b": {"ents": [["PER", "Olof Rudbeck", 0.99, 0, 12]]}}
+    written = lambda names: {n: [text[a:b] for a, b in spans] for n, spans in names.items()}
+    assert written(locate_persons(ner)["a"]) == {"Rudbeck, Olof": ["Olof Rudbeck", "Rudbecks"], "Brenner, Elias": ["Elias Brenner"]}
+    assert written(locate_places(ner)["a"]) == {"Uppsala": ["Upsala"], "Öland": ["Öland", "Öland"], "Gotland": ["Gotland", "Gotland"]}

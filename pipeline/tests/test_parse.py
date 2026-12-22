@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from pipeline import alto
-from pipeline.parse import join_text, parse_name, read_fields, signum
+from pipeline.parse import join_lines, join_text, line_spans, parse_name, read_fields, signum
 
 SOURCE = Path(__file__).resolve().parents[2] / "data" / "source" / "fa"
 
@@ -67,6 +67,18 @@ def test_title_runs_on_to_next_line():
 def test_join_text():
     assert join_text(["hwar¬", "wid följer", "", "en"]) == "hwarwid följer en"
     assert join_text(["Vitterhets-", "akademien 1834-", "36"]) == "Vitterhetsakademien 1834- 36"
+
+
+def test_line_spans():
+    lines = ["Bref från Upp¬", "", " sala 1661", "och Kalmar"]
+    text, at = join_lines(lines)
+    assert text == "Bref från Uppsala 1661 och Kalmar" and len(at) == len(text)
+    def written(name):
+        start = text.index(name)
+        return [lines[i][a:b] for i, a, b in line_spans(at, start, start + len(name))]
+    assert written("Uppsala") == ["Upp", "sala"]  # a word broken between lines
+    assert written("1661 och") == ["1661", "och"]
+    assert written("Kalmar") == ["Kalmar"]
 
 
 def test_read_alto():
